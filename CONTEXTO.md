@@ -35,5 +35,14 @@ PWA instalable, perfil profesional precargado, PIN, pacientes con folio DS-0001,
 Impresión unificada (ui.js: barraImpresion/activarImpresion/imprimir con tamaño Carta o Media carta + ayuda para impresora HP vía HP Print Service Plugin). Odontograma SVG con hallazgos y plan (rojo pendiente / azul realizado), registros anulables con motivo, filtro "ver al" por fecha, precios recordados, impresión de plan y presupuesto con firmas. Estudios: subir varias fotos/PDF, tipo, fecha, O.D., visor con zoom, negativo, brillo y contraste, compartir, anular. Receta: calculadora pediátrica (tope por toma y por día, redondeo a 0.5 mL o 0.1 mL en gotas, edad mínima), alerta de alergia cruzada, folio R-00001, impresión media carta. Vademécum con validación por fármaco y medicamentos propios.
 Publicado en GitHub Pages: repositorio DrSantosClinicaDental/Pruebas, carpeta /expediente (sw VERSION v1.1.0).
 
+## Hecho (sesión 3)
+- Sección Documentos (#/documentos, js/views/documentos.js + js/docs-contenido.js): HC en blanco de 2 hojas (NOM-013 9.2), 11 consentimientos (NOM-013 9.6.9 + NOM-004 10.1.1, dos testigos; al imprimirlos con paciente se registran en el store consentimientos), carta de alta voluntaria (9.7), aviso de privacidad integral y simplificado (LFPDPPP 2025), 7 protocolos de control de infecciones, 10 protocolos clínicos, 6 bitácoras horizontales + bitácora diaria de pacientes generada desde la app, letreros (lavado de manos, RPBI, rayos X, privacidad). El letrero antitabaco se imprime del manual oficial de COFEPRIS.
+- Presupuestos (#/presupuestos/:pid): precio libre por concepto, descuento $ o %, vigencia, importar del plan del odontograma, anticipos y abonos con recibo imprimible, pagos anulables con motivo. Sin IVA. DB_VERSION 2 (store presupuestos).
+- Impresión: imprimir('carta' | 'media' | 'horizontal'); documentos en blanco y negro.
+- Guía de regularización (doc en Claude): https://claude.ai/artifact/22NLaWjGR7yAyjvwvcunYt
+- Publicado en https://drsantosclinicadental.github.io/Pruebas/ (repo DrSantosClinicaDental/Pruebas, raíz; sw v1.2.0).
+
 ## Pendiente
+- Nube cifrada: requiere que el usuario cree cuenta en Supabase y elija contraseña maestra (cifrado en el teléfono; si la olvida, no hay recuperación).
+- Indicaciones postoperatorias por procedimiento (editables, imprimibles y para enviar).
 - **Sesión 3:** consentimientos por especialidad (texto original, firma en pantalla), indicaciones postoperatorias editables, documentación COFEPRIS/COESPRIS (bitácora de esterilización digital e imprimible: fecha, instrumental, ciclo/lote, temperatura y presión, inicio y fin, indicador químico, control biológico, responsable).

@@ -72,6 +72,7 @@ export function imprimir(tamano = 'carta') {
   if (!st) { st = document.createElement('style'); st.id = 'page-size'; document.head.appendChild(st); }
   st.textContent = tamano === 'media'
     ? '@page { size: 139.7mm 215.9mm; margin: 8mm; } body { font-size: 9.5pt !important; }'
+    : tamano === 'horizontal' ? '@page { size: letter landscape; margin: 10mm; }'
     : '@page { size: letter; margin: 12mm; }';
   setTimeout(() => window.print(), 50);
 }

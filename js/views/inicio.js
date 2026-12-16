@@ -22,6 +22,7 @@ export async function render(el) {
     <div class="tiles">
       <a class="tile" href="#/paciente/nuevo"><b>+</b>Nuevo paciente</a>
       <a class="tile" href="#/pacientes"><b>${n}</b>Pacientes</a>
+      <a class="tile" href="#/documentos"><b>🖨</b>Documentos</a>
       <a class="tile" href="#/vademecum"><b>℞</b>Vademécum</a>
       <a class="tile" href="#/respaldo"><b>⤓</b>Respaldo</a>
       <a class="tile" href="#/perfil"><b>⚙</b>Perfil y PIN</a>

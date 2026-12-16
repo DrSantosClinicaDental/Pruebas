@@ -10,6 +10,8 @@ import * as odontograma from './views/odontograma.js';
 import * as estudios from './views/estudios.js';
 import * as receta from './views/receta.js';
 import * as vademecum from './views/vademecum.js';
+import * as documentos from './views/documentos.js';
+import * as presupuestos from './views/presupuestos.js';
 
 // Rutas (#/...). Los módulos de las siguientes sesiones se agregan aquí.
 const ID = '([\\w-]+)';
@@ -27,6 +29,12 @@ const rutas = [
   [new RegExp(`^#/receta/${ID}/ver/${ID}$`), receta.ver],
   [new RegExp(`^#/receta/${ID}$`), receta.render],
   [/^#\/vademecum$/, vademecum.render],
+  [/^#\/documentos$/, documentos.catalogo],
+  [/^#\/doc\/(\w+)(?:\/([\w-]+))?(?:\/([\w-]+))?$/, documentos.ver],
+  [new RegExp(`^#/presupuestos/${ID}$`), presupuestos.lista],
+  [new RegExp(`^#/presupuesto/${ID}/${ID}/recibo/${ID}$`), presupuestos.recibo],
+  [new RegExp(`^#/presupuesto/${ID}/${ID}/imprimir$`), presupuestos.imprimirPresupuesto],
+  [new RegExp(`^#/presupuesto/${ID}/${ID}$`), presupuestos.editar],
   [/^#\/perfil$/, perfil.render],
   [/^#\/respaldo$/, respaldo.render],
 ];

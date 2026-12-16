@@ -197,3 +197,69 @@ body.con-visor { overflow: hidden; }
 @media print { svg.odonto .diente.sel .hit { fill: transparent; stroke: none; } }
 .totales { margin-top: 8px; font-size: .9rem; } .totales div { display: flex; justify-content: space-between; padding: 3px 5px; }
 .totales .saldo { font-weight: 700; border-top: 1px solid var(--line); }
+
+/* ---------- Sesión 3: documentos y presupuestos ---------- */
+.doclist { list-style: none; padding: 0; margin: 0; } .doclist li { border-bottom: 1px solid var(--line); }
+.doclist a { display: block; padding: 10px 2px; text-decoration: none; }
+.linea { display: inline-block; min-width: 30mm; border-bottom: 1px solid #333; height: 1.05em; vertical-align: bottom; }
+.docbn { font-size: .9rem; line-height: 1.4; }
+.docbn h3 { font-size: .9rem; margin: 10px 0 4px; padding: 2px 0; border-bottom: 1.5px solid #333; }
+.docbn h2 { font-size: 1rem; margin: 6px 0; }
+.docbn p { margin: 4px 0; }
+.docbn .pie { font-size: .75rem; color: #444; }
+.gf { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .86rem; }
+.sn { font-size: .8rem; min-width: 46%; }
+.cons dt { font-weight: 700; margin-top: 6px; } .cons dd { margin: 0 0 2px; } .cons ul { margin: 2px 0; padding-left: 1.1rem; }
+.firmas.f1 { grid-template-columns: 1fr; max-width: 60%; margin-left: auto; margin-right: auto; }
+.firmas.f2 { grid-template-columns: 1fr 1fr; }
+.consent-box { border: 1.5px solid #333; padding: 8px 10px; margin-top: 10px; }
+.consent-box .firmas { margin-top: 30px; }
+.pasos li { margin-bottom: 5px; }
+.doc-control { margin-top: 16px; padding-top: 6px; border-top: 1px solid #333; font-size: .75rem; }
+.bit { width: 100%; border-collapse: collapse; font-size: .78rem; margin: 6px 0; }
+.bit th, .bit td { border: 1px solid #333; padding: 3px 4px; text-align: left; vertical-align: top; }
+.bit tbody td { height: 7.5mm; } .bit .r { text-align: right; }
+.perio { width: 100%; border-collapse: collapse; font-size: .62rem; margin: 4px 0 8px; table-layout: fixed; }
+.perio th, .perio td { border: 1px solid #333; padding: 1px; text-align: center; height: 5mm; }
+.perio tbody th { width: 16mm; text-align: left; }
+.odo-print svg.odonto { min-width: 0; }
+.decl { margin-top: 10px; font-style: italic; }
+.salto { break-before: page; }
+.letrero { text-align: center; padding: 20px 10px; }
+.let-t { font-size: 2rem; text-transform: uppercase; margin: 8px 0; } .let-g { font-size: 1.5rem; font-weight: 700; margin: 14px 0; }
+.let-s { font-size: 1.1rem; } .let-pie { margin-top: 30px; font-size: .9rem; }
+.let-pasos { text-align: left; font-size: 1.15rem; max-width: 520px; margin: 10px auto; } .let-pasos li { margin: 6px 0; }
+.let-txt { text-align: left; font-size: 1.05rem; max-width: 560px; margin: 0 auto; }
+.bio { font-size: 6rem; line-height: 1; font-family: "Segoe UI Symbol", "DejaVu Sans", "Noto Sans Symbols", sans-serif; }
+.pr-items input { min-height: 38px; padding: 6px; } .w-od { width: 70px; } .w-num { width: 90px; }
+.pr-items td { vertical-align: middle; }
+.inline select, .inline input { width: auto; flex: 1; }
+@media print {
+  .docbn, .docbn *, .doc, .doc * { color: #000 !important; }
+  .doc-head { border-color: #000 !important; }
+  .p-sec h3 { background: none !important; border-bottom: 1px solid #000; border-radius: 0; }
+  .letrero { padding-top: 30mm; } .let-t { font-size: 30pt; } .let-g { font-size: 22pt; } .let-s, .let-pasos, .let-txt { font-size: 15pt; } .bio { font-size: 90pt; }
+  .docbn { font-size: 9.5pt; }
+  .bit tbody td { height: 7mm; }
+  svg.odonto .cara { stroke: #000; }
+}
+.hcb { font-size: .8rem; }
+.hcb h3 { margin: 6px 0 3px; font-size: .82rem; }
+.hcb p { margin: 2px 0; }
+.hcb .gf { gap: 2px 12px; font-size: .78rem; }
+.hcb .sn { min-width: 23%; font-size: .74rem; }
+.hcb .odo-print { max-width: 78%; margin: 0 auto; }
+.hcb .bit { font-size: .72rem; } .hcb .bit tbody td { height: 5.5mm; }
+.hcb .firmas { margin-top: 28px; }
+@media print {
+  .hcb { font-size: 8pt; } .hcb h3 { font-size: 8.5pt; margin: 4px 0 2px; }
+  .hcb .gf, .hcb .sn { font-size: 7.6pt; } .hcb .perio td, .hcb .perio th { height: 4mm; }
+  .hcb .bit tbody td { height: 5.5mm; }
+}
+.hcb .perio tbody th { width: 14mm; white-space: nowrap; }
+.hcb .odo-print { max-width: 70%; }
+@media print { .hcb .perio td, .hcb .perio th { height: 3.6mm; padding: 0; } .hcb .bit tbody td { height: 5mm; } }
+.hcb .odo-print { max-width: 60%; }
+.hcb .decl { margin-top: 4px; }
+@media print { .hcb .firmas { margin-top: 22px; } .hcb .bit th, .hcb .bit td { padding: 1px 4px; } .hcb .bit tbody td { height: 4.6mm; } .hcb h3 { margin: 3px 0 1px; } }
+.rx-meta { display: flex; justify-content: space-between; gap: 10px; font-size: .85rem; margin: 4px 0 8px; }

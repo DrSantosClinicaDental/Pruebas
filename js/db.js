@@ -1,7 +1,7 @@
 // Almacenamiento local en el teléfono (IndexedDB). Todos los almacenes se crean
 // desde ahora para no tener que migrar la base en sesiones futuras.
 const DB_NAME = 'expediente-dental';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 const STORES = {
   config: { keyPath: 'key' },
   pacientes: { keyPath: 'id' },
@@ -12,6 +12,7 @@ const STORES = {
   recetas: { keyPath: 'id', idx: ['pacienteId'] },
   consentimientos: { keyPath: 'id', idx: ['pacienteId'] },
   bitacoras: { keyPath: 'id', idx: ['tipo'] },
+  presupuestos: { keyPath: 'id', idx: ['pacienteId'] },
   auditoria: { keyPath: 'id' },
 };
 

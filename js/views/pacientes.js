@@ -50,6 +50,7 @@ export async function detalle(el, id) {
   const hc = await ultimaHistoria(id);
   const versiones = (await byIndex('historias', 'pacienteId', id)).sort((a, b) => b.version - a.version);
   const notas = await byIndex('notas', 'pacienteId', id);
+  const cons = await byIndex('consentimientos', 'pacienteId', id);
   const estudios = (await byIndex('estudios', 'pacienteId', id)).filter(e => !e.anulado).length;
   const al = alertasClinicas(hc);
 
@@ -78,11 +79,10 @@ export async function detalle(el, id) {
         <a class="mod" href="#/estudios/${id}"><b>🩻</b>Estudios <small>${estudios}</small></a>
         <a class="mod" href="#/receta/${id}"><b>℞</b>Receta</a>
         <a class="mod" href="#/notas/${id}"><b>📝</b>Notas <small>${notas.length}</small></a>
+        <a class="mod" href="#/presupuestos/${id}"><b>$</b>Presupuestos</a>
+        <a class="mod" href="#/documentos" id="docsPac"><b>✍</b>Consentimientos <small>${cons.length}</small></a>
       </div>
-    </section>
-
-    <section class="card muted">
-      <h2>Próxima sesión</h2>
-      <div class="btn-row"><span class="btn disabled">Consentimiento</span><span class="btn disabled">Indicaciones postoperatorias</span></div>
+      ${cons.length ? `<p class="hint">Consentimientos impresos: ${cons.sort((a, b) => b.fecha.localeCompare(a.fecha)).map(c => `${esc(c.titulo)} (${fmtFecha(c.fecha)})`).join(' · ')}</p>` : ''}
     </section>`;
+  el.querySelector('#docsPac').addEventListener('click', () => sessionStorage.setItem('docPaciente', id));
 }
