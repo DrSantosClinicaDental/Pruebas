@@ -236,24 +236,87 @@ async function bitacoraPacientes(el, p) {
   ['#bpd', '#bph'].forEach((s, i) => el.querySelector(s).addEventListener('change', e => { sessionStorage.setItem(i ? 'bpHasta' : 'bpDesde', e.target.value); bitacoraPacientes(el, p); }));
 }
 
-// ---------- Letreros ----------
+// ---------- Letreros (diseño para blanco y negro) ----------
+const ICO = {
+  bio: `<svg viewBox="-60 -60 120 120" class="ico-bio"><defs><mask id="mb"><rect x="-60" y="-60" width="120" height="120" fill="#fff"/>
+    ${[90, 210, 330].map(a => { const r = a * Math.PI / 180; return `<circle cx="${30 * Math.cos(r)}" cy="${-30 * Math.sin(r)}" r="19" fill="#000"/>`; }).join('')}
+    <circle r="7" fill="#000"/>${[30, 150, 270].map(a => { const r = a * Math.PI / 180; return `<line x1="0" y1="0" x2="${14 * Math.cos(r)}" y2="${-14 * Math.sin(r)}" stroke="#000" stroke-width="3"/>`; }).join('')}</mask></defs>
+    <g mask="url(#mb)" fill="#000">${[90, 210, 330].map(a => { const r = a * Math.PI / 180; return `<circle cx="${20 * Math.cos(r)}" cy="${-20 * Math.sin(r)}" r="27"/>`; }).join('')}</g>
+    <circle r="23" fill="none" stroke="#000" stroke-width="5" mask="url(#mb)"/></svg>`,
+  rad: `<svg viewBox="-50 -50 100 100" class="ico-bio"><circle r="47" fill="none" stroke="#000" stroke-width="3"/><circle r="8" fill="#000"/>
+    ${[90, 210, 330].map(a => { const p = (d, r) => `${r * Math.cos(d * Math.PI / 180)},${-r * Math.sin(d * Math.PI / 180)}`; return `<path d="M${p(a - 30, 13)} L${p(a - 30, 40)} A40 40 0 0 1 ${p(a + 30, 40)} L${p(a + 30, 13)} A13 13 0 0 0 ${p(a - 30, 13)}Z" fill="#000"/>`; }).join('')}</svg>`,
+  manos: '<path d="M7 21V10a1.5 1.5 0 0 1 3 0v4M10 14V8a1.5 1.5 0 0 1 3 0v6M13 14V9a1.5 1.5 0 0 1 3 0v6c0 3-2 6-5 6H9.5C8 21 7 20 7 18"/>',
+  reloj: '<rect x="8" y="2" width="8" height="4" rx="1"/><rect x="8" y="18" width="8" height="4" rx="1"/><circle cx="12" cy="12" r="6"/><path d="M12 9v3l2 1"/>',
+  gota: '<path d="M12 3C12 3 5.5 10.5 5.5 15a6.5 6.5 0 0 0 13 0C18.5 10.5 12 3 12 3z"/>',
+  jabon: '<rect x="7" y="10" width="10" height="11" rx="2"/><path d="M10 10V7h4v3M12 7V4h4"/><circle cx="17" cy="14" r="1"/>',
+  palmas: '<rect x="4" y="5" width="7" height="15" rx="3.5"/><rect x="13" y="5" width="7" height="15" rx="3.5"/><path d="M9 12h6M13 10l2 2-2 2"/>',
+  dorso: '<rect x="5" y="4" width="8" height="16" rx="4"/><rect x="11" y="6" width="8" height="15" rx="4" fill="#ddd"/><path d="M13 9l4 2M13 13l4 2"/>',
+  dedos: '<rect x="4" y="5" width="7" height="15" rx="3.5"/><rect x="13" y="5" width="7" height="15" rx="3.5"/><path d="M8 8l8 8M16 8l-8 8"/>',
+  ganchos: '<path d="M5 9c3-3 6-3 7 0s4 3 7 0M5 15c3 3 6 3 7 0s4-3 7 0"/>',
+  pulgar: '<rect x="6" y="7" width="9" height="13" rx="4"/><path d="M15 12c2-1 3-3 2-6"/><path d="M19 13a5 5 0 1 1-2-5"/><path d="M19 9v4h-4"/>',
+  yemas: '<circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5" fill="#000"/><path d="M18 8a7 7 0 1 0 1 6"/><path d="M19 4v4h-4"/>',
+  llave: '<path d="M4 8h9a3 3 0 0 1 3 3v2"/><path d="M8 5h4M10 5v3"/><path d="M16 16v1M14 19v1M18 19v1"/>',
+  toalla: '<rect x="5" y="4" width="14" height="16" rx="1"/><path d="M5 8h14M5 16h14"/>',
+  cerrar: '<path d="M4 8h9a3 3 0 0 1 3 3v2"/><path d="M8 5h4M10 5v3"/><rect x="13" y="14" width="7" height="7" rx="1"/>',
+  escudo: '<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><rect x="9" y="11" width="6" height="5" rx="1"/><path d="M10 11V9.5a2 2 0 0 1 4 0V11"/>',
+  aguja: '<path d="M3 21l4-4M7 17l3 3 9-9-3-3zM16 8l3-3M18 4l2 2"/>',
+  bolsa: '<path d="M6 8h12l-1 13H7zM9 8V6a3 3 0 0 1 6 0v2"/>',
+  mujer: '<circle cx="12" cy="6" r="3"/><path d="M8 21v-5l-2-1 3-5h6l3 5-2 1v5"/><path d="M14 13c2 1 2 4 0 5"/>',
+  persona: '<circle cx="12" cy="6" r="3"/><path d="M7 21v-6a5 5 0 0 1 10 0v6"/>',
+  mandil: '<path d="M8 3h8l2 4v14H6V7z"/><path d="M9 3c0 2 1.5 3 3 3s3-1 3-3"/>',
+};
+const ic = (k, cls = 'ico') => ICO[k].startsWith('<svg') ? ICO[k] : `<svg viewBox="0 0 24 24" class="${cls}" fill="none" stroke="#000" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</svg>`;
+const banda = (icono, kicker, titulo) => `<div class="lt-banda"><div class="lt-bico">${icono}</div><div><div class="lt-kicker">${kicker}</div><h1 class="lt-h">${titulo}</h1></div></div>`;
+
 async function letrero(el, clave, p) {
-  const BIO = '<div class="bio">☣&#xFE0E;</div>';
+  const pie = ref => `<div class="lt-pie"><span>${esc(p.clinica)}</span><span>${ref}</span></div>`;
+  const etiqueta = (titulo, contenido, nota) => `<div class="lt-eti">
+      <div class="lt-eti-ico">${ICO.bio}</div>
+      <div class="lt-eti-txt"><div class="lt-eti-t">${titulo}</div><div class="lt-eti-c">${contenido}</div>
+        <div class="lt-eti-campos"><span>Generador: <b>${esc(p.clinica)}</b></span><span>Fecha de inicio: ${L(32)}</span><span>Fecha de cierre: ${L(32)}</span></div>
+        <div class="lt-eti-nota">${nota}</div></div></div>`;
+  const doble = html => `<div class="lt-doble">${html}<div class="lt-corte">✂ - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -</div>${html}</div>`;
+  const pasos = [['reloj', 'Retire anillos, pulseras y reloj'], ['gota', 'Moje sus manos con agua'], ['jabon', 'Aplique jabón antiséptico suficiente'],
+    ['palmas', 'Frote palma con palma'], ['dorso', 'Palma sobre dorso con los dedos entrelazados; cambie de mano'], ['dedos', 'Palma con palma, dedos entrelazados'],
+    ['ganchos', 'Dorso de los dedos contra la palma opuesta'], ['pulgar', 'Frote cada pulgar con movimiento de rotación'], ['yemas', 'Yemas de los dedos contra la palma, en círculos'],
+    ['llave', 'Enjuague con agua corriente'], ['toalla', 'Seque con toalla desechable'], ['cerrar', 'Cierre la llave con la misma toalla']];
   const t = {
-    manos: `<h1 class="let-t">Lavado de manos</h1><p class="let-s">Antes y después de atender a cada paciente · 40 a 60 segundos</p>
-      <ol class="let-pasos">${['Retire anillos, pulseras y reloj', 'Moje sus manos con agua', 'Aplique jabón antiséptico suficiente', 'Frote palma con palma', 'Palma sobre dorso, entrelazando los dedos; cambie de mano', 'Palma con palma, con los dedos entrelazados', 'Dorso de los dedos contra la palma opuesta', 'Pulgares con movimiento de rotación', 'Yemas de los dedos contra la palma, en círculos', 'Enjuague con agua corriente', 'Seque con toalla desechable', 'Cierre la llave con la misma toalla'].map(s => `<li>${s}</li>`).join('')}</ol>`,
-    rayosx: `<div class="bio">☢&#xFE0E;</div><h1 class="let-t">Rayos X</h1><p class="let-g">Si está embarazada o cree estarlo,<br>avise al odontólogo antes de tomar radiografías.</p><p class="let-s">Durante la toma solo permanece el paciente en la unidad.</p>`,
-    punzo: `${BIO}<h1 class="let-t">Residuos peligrosos punzocortantes biológico-infecciosos</h1><p class="let-s">Contenedor rígido rojo · Llenar máximo al 80 % · No reencapuchar agujas</p><p class="let-s">Fecha de apertura: ${L(40)} &nbsp; Fecha de cierre: ${L(40)}</p>`,
-    roja: `${BIO}<h1 class="let-t">Residuos peligrosos biológico-infecciosos</h1><p class="let-g">BOLSA ROJA</p><p class="let-s">Gasas y algodones empapados o goteando sangre · Cerrar al 80 %</p>`,
-    amarilla: `${BIO}<h1 class="let-t">Residuos peligrosos biológico-infecciosos</h1><p class="let-g">BOLSA AMARILLA · PATOLÓGICOS</p><p class="let-s">Tejidos retirados en cirugía · Cerrar al 80 %</p>`,
-    areaRpbi: `${BIO}<h1 class="let-t">Almacenamiento temporal de RPBI</h1><p class="let-g">Acceso solo a personal autorizado</p><p class="let-s">Tiempo máximo de almacenamiento: 30 días · NOM-087-SEMARNAT-SSA1-2002</p>`,
-    privacidad: `<h1 class="let-t">Aviso de privacidad simplificado</h1><div class="let-txt">
-      <p><b>${esc(p.odontologo)}</b>, con domicilio en ${esc(p.domicilio)}, es responsable de sus datos personales.</p>
-      <p>Recabamos datos de identificación y contacto y datos <b>sensibles</b> sobre su salud (antecedentes, alergias, medicamentos, radiografías y expediente clínico).</p>
-      <p>Los usamos para brindarle atención odontológica, integrar su expediente clínico, emitir recetas y presupuestos y agendar sus citas. De forma adicional, para enviarle recordatorios de revisiones; puede negarse a esta finalidad al firmar el aviso integral.</p>
-      <p>Consulte el aviso de privacidad integral en recepción${p.web ? ` o en ${esc(p.web)}` : ''}.</p></div>`,
+    manos: `<div class="lt nosplit">${banda(ic('manos', 'ico-b'), 'Área clínica · Control de infecciones', 'Lavado de manos')}
+      <div class="lt-chips"><span>${ic('persona', 'ico-s')} Antes y después de cada paciente</span><span>${ic('reloj', 'ico-s')} 40 a 60 segundos</span><span>${ic('jabon', 'ico-s')} Jabón antiséptico</span></div>
+      <div class="lt-pasos">${pasos.map(([i, x], n) => `<div class="lt-paso"><div class="lt-num">${n + 1}</div>${ic(i, 'ico-p')}<div class="lt-ptxt">${x}</div></div>`).join('')}</div>
+      <div class="lt-aviso">Si las manos no están visiblemente sucias puede usar solución alcoholada: frote 20 a 30 segundos hasta que sequen.</div>
+      ${pie('NOM-013-SSA2-2015, numerales 8.3 y 8.4')}</div>`,
+    rayosx: `<div class="lt nosplit">${banda(ICO.rad, 'Precaución', 'Rayos X')}
+      <div class="lt-grande">${ICO.rad}</div>
+      <div class="lt-cajas">
+        <div class="lt-caja fuerte">${ic('mujer', 'ico-c')}<div><b>¿Está embarazada o cree estarlo?</b><br>Avise al odontólogo antes de tomar radiografías.</div></div>
+        <div class="lt-caja">${ic('persona', 'ico-c')}<div><b>Durante la toma</b><br>Solo permanece el paciente en la unidad dental.</div></div>
+        <div class="lt-caja">${ic('mandil', 'ico-c')}<div><b>Protección</b><br>A cada paciente se le coloca mandil plomado.</div></div>
+      </div>${pie('NOM-013-SSA2-2015, numerales 8.10 y 8.11')}</div>`,
+    areaRpbi: `<div class="lt nosplit">${banda(ICO.bio, 'Peligro · Residuos peligrosos biológico-infecciosos', 'Almacenamiento temporal de RPBI')}
+      <div class="lt-grande sm">${ICO.bio}</div>
+      <div class="lt-aviso fuerte">Acceso solo a personal autorizado · Tiempo máximo de almacenamiento: 30 días</div>
+      <table class="lt-tabla"><thead><tr><th></th><th>Tipo de residuo</th><th>Ejemplos</th><th>Envase</th></tr></thead><tbody>
+        <tr><td>${ic('aguja', 'ico-c')}</td><td><b>Punzocortantes</b></td><td>Agujas, hojas de bisturí, limas y alambres contaminados</td><td>Contenedor rígido <b>ROJO</b>, máximo 80 %</td></tr>
+        <tr><td>${ic('bolsa', 'ico-c')}</td><td><b>No anatómicos</b></td><td>Gasas y algodones empapados o goteando sangre</td><td>Bolsa <b>ROJA</b> calibre 200</td></tr>
+        <tr><td>${ic('bolsa', 'ico-c')}</td><td><b>Patológicos</b></td><td>Tejidos retirados en cirugía</td><td>Bolsa <b>AMARILLA</b> calibre 300</td></tr>
+      </tbody></table>
+      <div class="lt-aviso">No mezclar con basura municipal. Cerrar bolsas y contenedores al 80 % y no volver a abrirlos.</div>
+      ${pie('NOM-087-SEMARNAT-SSA1-2002')}</div>`,
+    punzo: doble(etiqueta('Residuos peligrosos punzocortantes biológico-infecciosos', 'Contenedor rígido de polipropileno rojo', 'Llenar máximo al 80 % · No reencapuchar agujas · No reabrir')),
+    roja: doble(etiqueta('Residuos peligrosos biológico-infecciosos', 'BOLSA ROJA · No anatómicos: gasas y algodones con sangre', 'Cerrar al 80 % · No reabrir · NOM-087-SEMARNAT-SSA1-2002')),
+    amarilla: doble(etiqueta('Residuos peligrosos biológico-infecciosos', 'BOLSA AMARILLA · Patológicos: tejidos retirados en cirugía', 'Cerrar al 80 % · No reabrir · NOM-087-SEMARNAT-SSA1-2002')),
+    privacidad: `<div class="lt nosplit">${banda(ic('escudo', 'ico-b'), 'Protección de datos personales', 'Aviso de privacidad simplificado')}
+      <div class="lt-cajas dos">
+        <div class="lt-caja"><div><b>Responsable</b><br>${esc(p.odontologo)}, con domicilio en ${esc(p.domicilio.replace(/\.\s*$/, ''))}.</div></div>
+        <div class="lt-caja"><div><b>Datos que recabamos</b><br>Identificación y contacto, y datos <b>sensibles</b> de salud: antecedentes, alergias, medicamentos, radiografías y expediente clínico.</div></div>
+        <div class="lt-caja"><div><b>Para qué los usamos</b><br>Atención odontológica, expediente clínico, recetas, presupuestos y citas. De forma adicional, recordatorios de revisión: puede negarse al firmar el aviso integral.</div></div>
+        <div class="lt-caja"><div><b>Sus derechos</b><br>Puede solicitar acceso, rectificación, cancelación u oposición al tratamiento de sus datos en el consultorio.</div></div>
+      </div>
+      <div class="lt-aviso fuerte">Consulte el aviso de privacidad integral en recepción${p.web ? ` o en ${esc(p.web)}` : ''}.</div>
+      ${pie('Ley Federal de Protección de Datos Personales en Posesión de los Particulares')}</div>`,
   }[clave];
   if (!t) { el.innerHTML = '<p class="card">Letrero no encontrado.</p>'; return; }
-  el.innerHTML = `${volver('#/documentos', 'Documentos')}${barraImpresion()}<article class="doc docbn letrero"><div class="let-caja">${t}<p class="let-pie">${esc(p.clinica)}</p></div></article>`;
-  activarImpresion(el);
+  el.innerHTML = `${volver('#/documentos', 'Documentos')}${barraImpresion()}<article class="doc docbn letrero">${t}</article>`;
+  activarImpresion(el, { nombre: 'Letrero ' + (LETREROS[clave] || clave) });
 }
