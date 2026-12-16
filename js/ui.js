@@ -46,13 +46,17 @@ export function edadAnios(fechaNac) {
 export const nombreCompleto = p => [p?.nombre, p?.apellido1, p?.apellido2].filter(Boolean).join(' ');
 
 // Encabezado para todos los documentos impresos (datos del perfil profesional).
+export const LOGO_DEFAULT = 'assets/logo-drsantos.png';
+export const logoSrc = p => (p.logo === 'none' ? '' : p.logo || LOGO_DEFAULT);
+
 export async function encabezado(titulo) {
   const p = { ...PERFIL_DEFAULT, ...(await getConfig('perfil', {})) };
-  return `<header class="doc-head">
-    ${p.logo ? `<img src="${p.logo}" alt="" class="doc-logo">` : ''}
-    <div>
-      <strong class="doc-clinica">${esc(p.clinica)}</strong>
-      <div>${esc(p.odontologo)} · ${esc(p.titulo)}</div>
+  const logo = logoSrc(p);
+  return `<header class="doc-head${logo ? ' con-logo' : ''}">
+    ${logo ? `<img src="${logo}" alt="" class="doc-logo">` : ''}
+    <div class="doc-head-txt">
+      ${logo ? '' : `<strong class="doc-clinica">${esc(p.clinica)}</strong>`}
+      <div><b>${esc(p.odontologo)}</b> · ${esc(p.titulo)}</div>
       <div>${esc(p.institucion)} · Cédula profesional ${esc(p.cedula)}${p.cedulaEsp ? ` · Cédula de especialidad ${esc(p.cedulaEsp)}` : ''}</div>
       <div>${esc(p.domicilio)}${p.telefono ? ' · Tel. ' + esc(p.telefono) : ''}</div>
     </div>

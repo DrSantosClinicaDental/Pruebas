@@ -1,5 +1,5 @@
 import { getConfig, setConfig } from '../db.js';
-import { toast, hashPin, AYUDA_IMPRESORA } from '../ui.js';
+import { toast, hashPin, AYUDA_IMPRESORA, logoSrc } from '../ui.js';
 import { renderSecciones, leerSecciones } from '../forms.js';
 import { PERFIL_SCHEMA, PERFIL_DEFAULT } from '../schemas.js';
 
@@ -10,9 +10,10 @@ export async function render(el) {
     <h1>Perfil</h1>
     <form id="pf">${renderSecciones(PERFIL_SCHEMA, perfil)}
       <fieldset class="sec"><legend>Logotipo (opcional)</legend>
-        <div class="logo-row">${perfil.logo ? `<img src="${perfil.logo}" class="logo-prev" alt="">` : ''}
+        <div class="logo-row">${logoSrc(perfil) ? `<img src="${logoSrc(perfil)}" class="logo-prev" alt="">` : '<span class="hint">Sin logo</span>'}
           <input type="file" id="logo" accept="image/*">
-          ${perfil.logo ? '<button type="button" class="btn" id="quitarLogo">Quitar</button>' : ''}</div>
+          ${perfil.logo !== 'none' ? '<button type="button" class="btn" id="quitarLogo">Quitar logo</button>' : ''}
+          ${perfil.logo ? '<button type="button" class="btn" id="logoClinica">Usar logo de la clínica</button>' : ''}</div>
       </fieldset>
       <div class="actions sticky"><button class="btn primary" type="submit">Guardar perfil</button></div>
     </form>
@@ -30,14 +31,15 @@ export async function render(el) {
     const f = e.target.files[0]; if (!f) return;
     const img = new Image();
     img.onload = () => { // reduce el logo para no inflar los respaldos
-      const s = Math.min(1, 300 / Math.max(img.width, img.height));
+      const s = Math.min(1, 900 / Math.max(img.width, img.height));
       const c = document.createElement('canvas'); c.width = img.width * s; c.height = img.height * s;
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
       logo = c.toDataURL('image/png'); toast('Logo listo; pulse Guardar perfil');
     };
     img.src = URL.createObjectURL(f);
   });
-  el.querySelector('#quitarLogo')?.addEventListener('click', () => { logo = ''; toast('Logo quitado; pulse Guardar perfil'); });
+  el.querySelector('#quitarLogo')?.addEventListener('click', () => { logo = 'none'; toast('Logo quitado; pulse Guardar perfil'); });
+  el.querySelector('#logoClinica')?.addEventListener('click', () => { logo = ''; toast('Se usará el logo de la clínica; pulse Guardar perfil'); });
 
   el.querySelector('#pf').addEventListener('submit', async e => {
     e.preventDefault();

@@ -51,3 +51,11 @@ Publicado en GitHub Pages: repositorio DrSantosClinicaDental/Pruebas, carpeta /e
 - Nube cifrada: requiere que el usuario cree cuenta en Supabase y elija contraseña maestra (cifrado en el teléfono; si la olvida, no hay recuperación).
 - Indicaciones postoperatorias por procedimiento (editables, imprimibles y para enviar).
 - **Sesión 3:** consentimientos por especialidad (texto original, firma en pantalla), indicaciones postoperatorias editables, documentación COFEPRIS/COESPRIS (bitácora de esterilización digital e imprimible: fecha, instrumental, ciclo/lote, temperatura y presión, inicio y fin, indicador químico, control biológico, responsable).
+
+## Sesión 5 — Recetas (v1.5.0)
+- Nueva sección **Recetas** (`#/recetas`, mosaico en Inicio). Flujo: elegir 🇲🇽 México / 🇺🇸 USA → datos del paciente (registrado o a mano; fecha = hoy) → medicamentos (vademécum, situación clínica o calculadora pediátrica; indicación generada y editable) → indicaciones posoperatorias opcionales por procedimiento (`js/indicaciones.js`, editables).
+- `js/receta-util.js`: formas, frecuencias, texto en español/inglés (Sig), cantidad a surtir con número y letra, lista de controlados en USA.
+- Hoja carta completa: logo, datos del odontólogo, tabla del paciente, ℞, recuadro de sello y línea de firma al pie; hoja 2 con indicaciones al paciente. USA: bilingüe, Disp/Refills, domicilio del paciente obligatorio, teléfono del consultorio obligatorio, bloquea controlados (22 TAC §291.34(b)(2)(C)). México: RIS arts. 29 y 30.
+- Logo de la clínica por defecto (`assets/logo-drsantos.png`, extraído de la foto) en todos los documentos; en Perfil se puede quitar o cambiar (`logo:'none'` = sin logo). `logoSrc()` en ui.js.
+- Rutas nuevas: `#/recetas`, `#/receta/nueva(/mx|us)`, `#/receta/ver/:id`. Las recetas antiguas siguen abriendo.
+- Pruebas: /tmp/rx.py (flujo MX y USA, PDF 2 hojas, bloqueo de tramadol).

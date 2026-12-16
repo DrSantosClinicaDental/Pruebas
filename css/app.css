@@ -436,3 +436,55 @@ body.con-visor { overflow: hidden; }
 .lt-num { width: 7mm; height: 7mm; font-size: 11pt; }
 .lt-grande.sm svg { width: 46mm; height: 46mm; }
 .lt-cajas.dos .lt-caja { font-size: 15pt; line-height: 1.4; } .lt-ptxt { font-size: 11.5pt; } .ico-p { width: 17mm; height: 17mm; }
+
+/* ---------- Encabezado con logo ---------- */
+.doc-head.con-logo { justify-content: space-between; }
+.doc-head.con-logo .doc-head-txt { text-align: right; }
+.hoja .doc-head.con-logo .doc-logo { max-height: 15mm; max-width: 60mm; }
+
+/* ---------- Recetas: formulario ---------- */
+.pais-sel { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0 16px; }
+.pais { display: block; text-align: center; background: #fff; border: 1.5px solid var(--line); border-radius: var(--r); padding: 18px 8px; font: inherit; font-weight: 600; color: var(--txt); text-decoration: none; cursor: pointer; }
+.pais b { display: block; font-size: 2rem; } .pais small { color: var(--sub); font-weight: 400; }
+.seg { display: flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; flex: none; }
+.seg button { border: 0; background: #fff; padding: 8px 10px; font: inherit; font-size: .85rem; } .seg button.on { background: var(--pri); color: #fff; }
+.rxi { border: 1px solid var(--line); border-radius: 10px; padding: 10px; margin-bottom: 10px; background: #fbfdfd; }
+.rxi.choca { border-color: var(--danger); background: var(--danger-bg); }
+.rxi-h { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; } .rxi-h b { flex: 1; } .rxi-h .sub { margin: 0; font-size: .85rem; }
+.rxi-g { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 8px; }
+@media (min-width: 600px) { .rxi-g { grid-template-columns: repeat(4, 1fr); } }
+.rxi .chips { margin-bottom: 8px; } .rxi .chip span { padding: 6px 10px; font-size: .8rem; }
+textarea.falta { border-color: var(--danger); background: var(--danger-bg); }
+.add-med { display: flex; gap: 8px; align-items: flex-end; margin: 8px 0; } .add-med .field { flex: 1; }
+.sub-box { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; margin-top: 8px; background: #fff; }
+.sub-box summary { cursor: pointer; padding: 4px 0; }
+.post-ed { padding-left: 1.3rem; } .post-ed li { display: flex; gap: 6px; align-items: flex-start; margin-bottom: 6px; } .post-ed textarea { flex: 1; min-height: 52px; }
+
+/* ---------- Recetas: hoja impresa ---------- */
+.hoja.rxp.listo .hoja-cuerpo { height: 100%; display: flex; flex-direction: column; }
+.hoja.rxp { font-size: 10pt; }
+.hoja .rx-h { display: flex; justify-content: space-between; align-items: center; gap: 6mm; }
+.hoja .rx-logo { height: 20mm; width: auto; max-width: 75mm; }
+.hoja .rx-h.mini .rx-logo { height: 12mm; } .hoja .rx-h.mini .rx-dr { font-size: 8pt; }
+.hoja .rx-clin { font-size: 15pt; }
+.hoja .rx-dr { text-align: right; font-size: 9pt; line-height: 1.4; } .hoja .rx-dr b { font-size: 11.5pt; }
+.hoja .rx-dom { border-top: 1.6pt solid #000; border-bottom: .6pt solid #000; padding: 1.2mm 0; margin-top: 2.5mm; font-size: 8.5pt; text-align: center; }
+.hoja .rx-tit { display: flex; justify-content: space-between; align-items: baseline; margin: 4mm 0 2.5mm; font-size: 9.5pt; }
+.hoja .rx-tt { font-size: 13pt; font-weight: 800; letter-spacing: .08em; }
+.hoja .rx-pac { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
+.hoja .rx-pac th, .hoja .rx-pac td { border: .7pt solid #000; padding: 1.4mm 2mm; text-align: left; vertical-align: top; }
+.hoja .rx-pac th { width: 30mm; background: #efefef; font-weight: 600; font-size: 8.5pt; }
+.hoja .rx-pac .es, .hoja .es { font-weight: 400; color: #444 !important; font-size: .9em; }
+.hoja .rx-sym { font: italic 700 24pt Georgia, serif; margin: 4mm 0 1mm; }
+.hoja .rx-lista-imp { margin: 0; padding-left: 6mm; } .hoja .rx-lista-imp li { margin-bottom: 4.5mm; font-size: 10.5pt; line-height: 1.4; }
+.hoja .rx-med { font-size: 11.5pt; } .hoja .rx-disp { font-size: 9.5pt; } .hoja .es-i { font-size: 9pt; font-style: italic; }
+.hoja .rx-gen { font-size: 10pt; margin-top: 2mm; }
+.hoja .rx-final { margin-top: auto; padding-top: 6mm; }
+.hoja .rx-pie { display: flex; justify-content: space-between; align-items: flex-end; gap: 10mm; }
+.hoja .rx-sello { width: 48mm; height: 32mm; border: 1pt dashed #000; border-radius: 2mm; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 1.5mm; font-size: 8pt; color: #555 !important; }
+.hoja .rx-firma { flex: 1; text-align: center; font-size: 9pt; line-height: 1.35; } .hoja .rx-firma span { display: block; border-top: .9pt solid #000; margin: 0 6mm 1.5mm; }
+.hoja .rx-legal { font-size: 7.3pt; margin-top: 3mm; border-top: .6pt solid #000; padding-top: 1.5mm; line-height: 1.3; }
+.hoja .rx-post .rx-tit { margin-top: 5mm; }
+.hoja .rx-ppac { font-size: 10pt; margin: 0 0 3mm; }
+.hoja .rx-plist { padding-left: 6mm; margin: 0; } .hoja .rx-plist li { margin-bottom: 2.6mm; font-size: 11pt; line-height: 1.4; }
+.hoja .rx-contacto { font-size: 9.5pt; border: .9pt solid #000; padding: 2mm 3mm; text-align: center; }
