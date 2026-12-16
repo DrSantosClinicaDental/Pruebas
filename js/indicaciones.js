@@ -87,4 +87,22 @@ export const INDICACIONES = {
     'Si se despega un bracket o un alambre lastima, llame al consultorio.',
     'Asista puntualmente a sus citas de control.',
   ] },
+  alveolitis: { titulo: 'Tratamiento de alveolitis seca', lineas: [
+    'No retire el apósito que se colocó en el alveolo; si se cae, no intente volver a colocarlo y avise al consultorio.',
+    'Tome los analgésicos en el horario indicado, aunque el dolor baje, durante los días que se le indicaron.',
+    'No fume ni use popote mientras sana la herida.',
+    'Mastique del lado contrario y prefiera alimentos blandos.',
+    'Cepille sus dientes con cuidado, sin tocar la zona.',
+    'Acuda a su cita de control a las 48 a 72 horas para revisar o cambiar el apósito.',
+    URGENCIA,
+  ] },
+  aftas: { titulo: 'Tratamiento de aftas', lineas: [
+    'Pasta (triamcinolona): seque la úlcera con una gasa, presione una pequeña cantidad sobre ella sin frotar hasta que forme una capa delgada. Aplíquela al acostarse y, si se le indicó, después de cada comida.',
+    'Enjuague de bencidamina: úselo 10 minutos antes de comer para comer con menos dolor; enjuague 30 segundos y escupa, no lo trague.',
+    'Enjuague de clorhexidina: úselo 30 minutos después de cepillarse, escupa y no coma ni beba en los 30 minutos siguientes. Puede manchar los dientes temporalmente.',
+    'Evite alimentos ácidos, picantes, salados o duros y las bebidas muy calientes mientras sanan las aftas.',
+    'Use un cepillo suave y evite morderse o lastimar la zona.',
+    'Puede enjuagarse con agua tibia con sal (media cucharadita en un vaso) varias veces al día.',
+    'Regrese a consulta si una úlcera no sana en 2 semanas, si aparecen muchas a la vez o si tiene fiebre.',
+  ] },
 };

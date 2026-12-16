@@ -59,3 +59,10 @@ Publicado en GitHub Pages: repositorio DrSantosClinicaDental/Pruebas, carpeta /e
 - Logo de la clínica por defecto (`assets/logo-drsantos.png`, extraído de la foto) en todos los documentos; en Perfil se puede quitar o cambiar (`logo:'none'` = sin logo). `logoSrc()` en ui.js.
 - Rutas nuevas: `#/recetas`, `#/receta/nueva(/mx|us)`, `#/receta/ver/:id`. Las recetas antiguas siguen abriendo.
 - Pruebas: /tmp/rx.py (flujo MX y USA, PDF 2 hojas, bloqueo de tramadol).
+
+## Sesión 6 — Vademécum ampliado y receta segura (v1.6.0)
+- `js/farmaco-info.js`: contraindicaciones clave, clasificación (antibiótico = farmacia retiene; Fracción III = controlado), `noUS` (no se vende en EE. UU.), marcas verificadas por presentación (Tempra, Flanax, Dolac, Cataflam DD, Arcoxia, Neo-Melubrina, Dorixina, Dorixina Flam, Dalacin C, Flagyl, Augmentin, Vantal, Perioxidin). Regex de estupefacientes (bloquea) y Fracción III.
+- Nuevos fármacos: naproxeno sódico 550, diclofenaco potásico 50, etoricoxib 90 (máx. 3 días), metamizol 500, clonixinato 125/250, clonixinato/diclofenaco 250/50, bencidamina 0.15 %; ketorolaco y paracetamol/tramadol con datos de etiqueta FDA. Tramadol = Fracción III desde 14-jul-2026.
+- Situaciones: alternativas de dolor (otro AINE, metamizol, clonixinato, tramadol último recurso, hipertensión, AINE contraindicado, embarazo, niño); alveolitis con manejo local (Cochrane 2022); aftas con bencidamina, clorhexidina y triamcinolona. Indicaciones al paciente: alveolitis y aftas.
+- Receta: marca de ejemplo editable + leyenda de intercambiable; controlados Fracción III en hoja aparte (folio -C); hoja para el paciente con tabla de medicamentos + indicaciones; "Fin de la prescripción: N (letra)"; espacio en blanco cancelado con línea; estupefacientes bloqueados; en USA bloquea los que no se venden allá. Logo por defecto en blanco y negro.
+- Prueba: /tmp/rx2.py.

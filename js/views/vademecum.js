@@ -3,6 +3,7 @@ import { esc, fmtFecha, toast } from '../ui.js';
 import { PERFIL_DEFAULT } from '../schemas.js';
 import { catalogo } from './receta.js';
 import { montarSelector } from './situacion-ui.js';
+import { etiquetaControl } from '../farmaco-info.js';
 
 export async function render(el) {
   const { meds, validado } = await catalogo();
@@ -33,14 +34,16 @@ export async function render(el) {
 
   const pinta = q => {
     const t = q.toLowerCase();
-    el.querySelector('#lst').innerHTML = meds.filter(m => !t || (m.nombre + m.grupo).toLowerCase().includes(t)).map(m => {
+    el.querySelector('#lst').innerHTML = meds.filter(m => !t || (m.nombre + m.grupo + (m.pres || []).map(p => p.marca).join(' ')).toLowerCase().includes(t)).map(m => {
       const v = validado[m.id];
       return `<section class="card vad">
         <div class="page-head"><div><h2>${esc(m.nombre)}</h2><p class="sub">${esc(m.grupo || '')}${m.propio ? ' · propio' : ''}</p></div>
           ${v ? `<span class="estado realizado">Validado ${fmtFecha(v.fecha)}</span>` : `<button class="btn sm primary" data-val="${m.id}">Validar</button>`}</div>
-        <p><b>Presentaciones:</b> ${(m.pres || []).map(p => esc(p.txt)).join(' · ')}</p>
+        <p><b>Presentaciones:</b> ${(m.pres || []).map(p => esc(p.txt) + (p.marca ? ` <span class="marca">(p. ej. ${esc(p.marca)})</span>` : '')).join(' · ')}</p>
+        ${etiquetaControl(m) || m.noUS ? `<div class="reg-tags">${etiquetaControl(m) ? `<span>${esc(etiquetaControl(m))}</span>` : ''}${m.noUS ? '<span>No se vende en EE. UU.</span>' : ''}</div>` : ''}
         ${m.adulto ? `<p><b>Adulto:</b> ${esc(m.adulto)}</p>` : ''}
         ${m.ped ? `<p><b>Pediátrico:</b> ${m.ped.min === m.ped.max ? m.ped.min : `${m.ped.min}–${m.ped.max}`} ${m.ped.modo === 'dia' ? 'mg/kg/día' : 'mg/kg por toma'} cada ${m.ped.cadaH} h${m.ped.maxToma ? ` · máx. ${m.ped.maxToma} mg por toma` : ''}. ${esc(m.ped.nota || '')}</p>` : ''}
+        ${m.contra ? `<p class="contra"><b>Contraindicaciones y cuidados:</b> ${esc(m.contra)}</p>` : ''}
         ${m.nota ? `<p class="hint">${esc(m.nota)}</p>` : ''}
         <p class="hint">Fuente: ${esc(m.fuente || 'Captura propia')}${v ? ` · Validó ${esc(v.por)} (céd. ${esc(v.cedula)})` : ''}</p>
         ${v ? `<button class="btn sm" data-desval="${m.id}">Quitar validación</button>` : ''}

@@ -19,7 +19,7 @@ export const EXTRAS = {
 
 export const NOMBRE_EN = {
   'Amoxicilina': 'Amoxicillin', 'Amoxicilina / ácido clavulánico': 'Amoxicillin / clavulanate', 'Clindamicina': 'Clindamycin', 'Metronidazol': 'Metronidazole',
-  'Azitromicina': 'Azithromycin', 'Claritromicina': 'Clarithromycin', 'Ibuprofeno': 'Ibuprofen', 'Paracetamol': 'Acetaminophen', 'Naproxeno': 'Naproxen',
+  'Azitromicina': 'Azithromycin', 'Claritromicina': 'Clarithromycin', 'Ibuprofeno': 'Ibuprofen', 'Paracetamol': 'Acetaminophen', 'Naproxeno': 'Naproxen', 'Naproxeno sódico': 'Naproxen sodium', 'Diclofenaco potásico': 'Diclofenac potassium',
   'Ketorolaco': 'Ketorolac', 'Paracetamol / tramadol': 'Tramadol / acetaminophen', 'Clorhexidina 0.12 %': 'Chlorhexidine gluconate 0.12% oral rinse',
   'Cefalexina': 'Cephalexin', 'Dexametasona': 'Dexamethasone', 'Nistatina': 'Nystatin', 'Fluconazol': 'Fluconazole', 'Valaciclovir': 'Valacyclovir',
   'Aciclovir': 'Acyclovir', 'Triamcinolona 0.1 %': 'Triamcinolone acetonide 0.1% dental paste',
@@ -101,6 +101,7 @@ export function leerIndicacion(txt = '') {
   if (d) o.dosis = +d[1];
   const c = t.match(/cada\s+(\d+)(?:\s+a\s+\d+)?\s+horas/); if (c) o.cadaH = +c[1];
   if (/una sola toma|dosis única|en una toma/.test(t) && !c) o.cadaH = 0;
+  if (/una vez al día/.test(t) && !c) o.cadaH = 24;
   const p = t.match(/por\s+(?:\d+\s+a\s+)?(\d+)\s+días/); if (p) o.dias = +p[1];
   if (/en caso de dolor/.test(t)) o.prn = true;
   const ex = [];
@@ -108,6 +109,6 @@ export function leerIndicacion(txt = '') {
   if (/alcohol/.test(t)) ex.push('alcohol');
   if (/30 minutos siguientes/.test(t)) ex.push('ayuno30');
   o.extras = ex;
-  o.completa = d && (c || o.cadaH === 0);
+  o.completa = d && (c || o.cadaH === 0 || o.cadaH === 24);
   return o;
 }

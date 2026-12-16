@@ -488,3 +488,19 @@ textarea.falta { border-color: var(--danger); background: var(--danger-bg); }
 .hoja .rx-ppac { font-size: 10pt; margin: 0 0 3mm; }
 .hoja .rx-plist { padding-left: 6mm; margin: 0; } .hoja .rx-plist li { margin-bottom: 2.6mm; font-size: 11pt; line-height: 1.4; }
 .hoja .rx-contacto { font-size: 9.5pt; border: .9pt solid #000; padding: 2mm 3mm; text-align: center; }
+.reg-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; } .reg-tags span { font-size: .72rem; border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; background: #fff; color: var(--sub); }
+.vad .contra { font-size: .9rem; background: #fff8e6; border-left: 3px solid #d9a400; padding: 6px 8px; border-radius: 4px; } .marca { color: var(--sub); }
+/* Receta: secciones por hoja, cancelación de espacio y hoja del paciente */
+.hoja.rxp.listo .hoja-cuerpo > .rx-pag { flex: 1; display: flex; flex-direction: column; }
+.hoja .rx-pag .rx-final { margin-top: auto; }
+.hoja .rx-fin { text-align: center; font-size: 9pt; font-weight: 600; margin: 1mm 0 2mm; }
+.hoja .rx-marca { font-size: 9.5pt; color: #333 !important; }
+.hoja .rx-cancel { flex: 1; min-height: 6mm; position: relative; margin: 2mm 8mm 0; }
+.hoja .rx-cancel svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hoja .rx-sub { font-size: 11pt; margin: 4mm 0 2mm; border-bottom: .6pt solid #000; padding-bottom: 1mm; }
+.hoja .rx-copia { width: 100%; border-collapse: collapse; font-size: 10pt; }
+.hoja .rx-copia th, .hoja .rx-copia td { border: .7pt solid #000; padding: 1.6mm 2mm; text-align: left; vertical-align: top; }
+.hoja .rx-copia th { background: #efefef; font-size: 9pt; } .hoja .rx-copia td:first-child { width: 38%; }
+.hoja .rx-nota-pac { font-size: 8.5pt; text-align: center; margin: 0 0 2mm; font-style: italic; }
+.ctl-hint { color: #8a5a00; }
+.check { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0; font-size: .92rem; } .check input { margin-top: 3px; }

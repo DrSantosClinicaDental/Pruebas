@@ -2,8 +2,9 @@
 import { esc } from '../ui.js';
 import { SITUACIONES, CATEGORIAS } from '../situaciones.js';
 import { conflictoAlergia } from '../vademecum.js';
+import { etiquetaControl } from '../farmaco-info.js';
 
-const ICONO = { intenso: '⬆', aine: '⚠', penicilina: '⚠', anafilaxia: '⛔', embarazo: '🤰', nino: '🧒', falla: '↻', otro: '•' };
+const ICONO = { hta: '♥', ctrl: '⛔', intenso: '⬆', aine: '⚠', penicilina: '⚠', anafilaxia: '⛔', embarazo: '🤰', nino: '🧒', falla: '↻', otro: '•' };
 
 // ctx: { hc, edad (años), meds (catálogo), agregar(reg), calc(medId) }
 export function montarSelector(cont, ctx = {}) {
@@ -13,18 +14,21 @@ export function montarSelector(cont, ctx = {}) {
   let q = '';
   const embarazo = ['Sí', 'Posible / no sabe'].includes(ctx.hc?.data?.embarazo);
   const nino = ctx.edad != null && ctx.edad < 12;
+  const hta = ctx.hc?.data?.app?.['Hipertensión arterial']?.r === 'Sí';
   const alergia = reg => (ctx.hc && reg.medId && meds[reg.medId]) ? conflictoAlergia(meds[reg.medId], ctx.hc) : null;
   const choca = id => !!(ctx.hc && meds[id] && conflictoAlergia(meds[id], ctx.hc));
   const aplica = a => (a.tipo === 'aine' && choca('ibuprofeno')) || ((a.tipo === 'penicilina' || a.tipo === 'anafilaxia') && choca('amoxicilina'))
-    || (a.tipo === 'embarazo' && embarazo) || (a.tipo === 'nino' && nino);
+    || (a.tipo === 'embarazo' && embarazo) || (a.tipo === 'nino' && nino) || (a.tipo === 'hta' && hta);
 
   const draw = () => {
     const regs = [];
     const lista = SITUACIONES.filter(s => q ? (s.titulo + s.cat).toLowerCase().includes(q) : s.cat === cat);
     const s = SITUACIONES.find(x => x.id === sel);
     const pintaRegs = arr => arr.map(r => {
-      const i = regs.push(r) - 1, al = alergia(r);
-      return `<div class="reg-med${al ? ' choca' : ''}"><div><b>${esc(r.med)}</b> <span class="reg-pres">${esc(r.pres)}</span><div class="reg-ind">${esc(r.ind)}</div>
+      const i = regs.push(r) - 1, al = alergia(r), m = meds[r.medId];
+      const marca = m?.pres?.find(p => p.txt === r.pres)?.marca, ctl = etiquetaControl(m);
+      return `<div class="reg-med${al ? ' choca' : ''}"><div><b>${esc(r.med)}</b> <span class="reg-pres">${esc(r.pres)}${marca ? ` · p. ej. ${esc(marca)}` : ''}</span><div class="reg-ind">${esc(r.ind)}</div>
+        ${ctl || m?.noUS ? `<div class="reg-tags">${ctl ? `<span>${esc(ctl)}</span>` : ''}${m?.noUS ? '<span>No se vende en EE. UU.</span>' : ''}</div>` : ''}
         ${al ? `<div class="al-badge">⚠ ${esc(al)}</div>` : ''}</div>${ctx.agregar ? `<button class="btn sm" data-add="${i}">+ Agregar</button>` : ''}</div>`;
     }).join('');
     const fuentes = fs => fs?.length ? `<div class="sit-fuentes">Fuente: ${fs.map(f => `<a href="${f.u}" target="_blank" rel="noopener">${esc(f.t)}</a>`).join(' · ')}</div>` : '';
@@ -44,6 +48,7 @@ export function montarSelector(cont, ctx = {}) {
             ${a.regsExtra ? `<div class="sit-otra">Otra opción</div>${pintaRegs(a.regsExtra)}` : ''}
             ${a.calc ? (ctx.calc ? `<button class="btn sm" data-calc="${a.calc}">Abrir calculadora por peso</button>` : '<p class="hint">La calculadora por peso está en la receta de cada paciente.</p>') : ''}
             ${fuentes(a.fuentes)}</div></details>`; }).join('')}` : ''}
+        ${s.nota ? `<p class="sit-nota">${esc(s.nota)}</p>` : ''}
         ${s.evitar ? `<div class="sit-evitar"><b>Evitar:</b> ${esc(s.evitar)}</div>` : ''}
         ${fuentes(s.fuentes)}
         <p class="hint">Indicación de referencia: confirme dosis, interacciones y estado del paciente antes de prescribir.</p>

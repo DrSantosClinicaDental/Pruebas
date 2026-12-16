@@ -1,6 +1,6 @@
 // Service worker: guarda la app para que abra sin internet.
 // Al publicar cambios, suba el número de VERSION para que el teléfono se actualice.
-const VERSION = 'v1.5.0';
+const VERSION = 'v1.6.0';
 const CACHE = 'expediente-' + VERSION;
 const ARCHIVOS = [
   './', './index.html', './manifest.webmanifest', './css/app.css',
@@ -9,7 +9,7 @@ const ARCHIVOS = [
   './js/views/notas.js', './js/views/perfil.js', './js/views/respaldo.js',
   './js/views/odontograma.js', './js/views/estudios.js', './js/views/receta.js', './js/views/vademecum.js',
   './js/odonto-catalogo.js', './js/vademecum.js', './js/docs-contenido.js',
-  './js/views/documentos.js', './js/views/presupuestos.js', './js/hojas.js', './js/situaciones.js', './js/views/situacion-ui.js', './js/indicaciones.js', './js/receta-util.js',
+  './js/views/documentos.js', './js/views/presupuestos.js', './js/hojas.js', './js/situaciones.js', './js/views/situacion-ui.js', './js/indicaciones.js', './js/receta-util.js', './js/farmaco-info.js',
   './assets/logo-drsantos.png', './assets/logo-drsantos-negro.png',
   './vendor/html2canvas.min.js', './vendor/jspdf.umd.min.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',

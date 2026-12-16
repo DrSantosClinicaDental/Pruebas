@@ -46,7 +46,7 @@ export function edadAnios(fechaNac) {
 export const nombreCompleto = p => [p?.nombre, p?.apellido1, p?.apellido2].filter(Boolean).join(' ');
 
 // Encabezado para todos los documentos impresos (datos del perfil profesional).
-export const LOGO_DEFAULT = 'assets/logo-drsantos.png';
+export const LOGO_DEFAULT = 'assets/logo-drsantos-negro.png';
 export const logoSrc = p => (p.logo === 'none' ? '' : p.logo || LOGO_DEFAULT);
 
 export async function encabezado(titulo) {
