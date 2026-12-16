@@ -1,13 +1,15 @@
 import { get, put, uid, byIndex, getConfig, setConfig } from '../db.js';
 import { esc, nombreCompleto, edad, fmtFecha, fmtFechaHora, hoyISO, toast, volver, encabezado, barraImpresion, activarImpresion } from '../ui.js';
 import { VADEMECUM, calcular, conflictoAlergia } from '../vademecum.js';
+import { MEDS_EXTRA } from '../situaciones.js';
+import { montarSelector } from './situacion-ui.js';
 import { ultimaHistoria, alertasClinicas } from './historia.js';
 import { PERFIL_DEFAULT } from '../schemas.js';
 
 export async function catalogo() {
   const propios = await getConfig('vadPropio', []);
   const validado = await getConfig('vadValidado', {});
-  return { meds: [...VADEMECUM, ...propios.map(m => ({ ...m, propio: true }))], validado };
+  return { meds: [...VADEMECUM, ...MEDS_EXTRA, ...propios.map(m => ({ ...m, propio: true }))], validado };
 }
 
 const edadMeses = fn => { if (!fn) return null; const n = new Date(fn + 'T12:00:00'), h = new Date(); return (h.getFullYear() - n.getFullYear()) * 12 + h.getMonth() - n.getMonth() - (h.getDate() < n.getDate() ? 1 : 0); };
@@ -39,7 +41,9 @@ export async function render(el, pid) {
       <p class="sub">${esc(nombreCompleto(p))} · ${esc(edad(p.fechaNac))} · ${esc(p.folio)}</p>
       ${alertasClinicas(hc).filter(a => a.nivel !== 'info').map(a => `<div class="alert ${a.nivel}">${esc(a.texto)}</div>`).join('')}
 
-      <details class="card" ${meses != null && meses < 144 ? 'open' : ''}><summary><strong>Calculadora pediátrica por peso</strong></summary>
+      <details class="card" id="sitBox" ${borrador.items.length ? '' : 'open'}><summary><strong>Indicar por situación clínica</strong></summary><div id="sitCont"></div></details>
+
+      <details class="card" id="calcBox" ${meses != null && meses < 144 ? 'open' : ''}><summary><strong>Calculadora pediátrica por peso</strong></summary>
         <div class="alert warn">Cálculo orientativo. Verifique la dosis antes de prescribir; la decisión final es del odontólogo.</div>
         <div class="grid">
           <label class="field"><span>Peso (kg)</span><input type="number" id="cpeso" inputmode="decimal" step="0.1" value="${esc(borrador.peso)}"></label>
@@ -78,8 +82,22 @@ export async function render(el, pid) {
   };
 
   function wire() {
-    // Calculadora
     const $ = s => el.querySelector(s);
+    // Por situación clínica
+    montarSelector($('#sitCont'), {
+      hc, meds, edad: meses != null ? Math.floor(meses / 12) : null,
+      agregar: (r, al) => {
+        if (al && !confirm(al + '\n\n¿Agregar de todos modos?')) return;
+        borrador.items.push({ med: r.med, pres: r.pres, indicacion: r.ind, cantidad: '', medId: r.medId || null });
+        guardaBorrador(); toast(r.med + ' agregado a la receta'); draw();
+      },
+      calc: medId => {
+        const box = $('#calcBox'); box.open = true;
+        if ($('#cmed') && [...$('#cmed').options].some(o => o.value === medId)) { $('#cmed').value = medId; $('#cmed').dispatchEvent(new Event('change')); }
+        box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      },
+    });
+    // Calculadora
     const pintarCalc = (desdeMed = false) => {
       const m = meds.find(x => x.id === $('#cmed').value); if (!m) return;
       if (desdeMed) {

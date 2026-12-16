@@ -350,3 +350,31 @@ body.con-visor { overflow: hidden; }
 .hc2 .al { padding: .5mm 2mm 1mm; }
 .hc2 .perio .lbl { width: 15mm; } .hc2 .perio tbody th { font-size: 6.2pt; }
 .p-vacias { margin-top: 3mm; }
+
+/* ---------- Vademécum por situación ---------- */
+.sit-cats { margin: 8px 0; }
+.sit-lista { display: flex; flex-direction: column; gap: 6px; margin: 6px 0 10px; }
+.sit-item { text-align: left; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; font: inherit; font-size: .93rem; cursor: pointer; color: var(--txt); }
+.sit-item.on { border-color: var(--pri); background: #f0fdfa; font-weight: 600; }
+.sit { background: #fff; border: 1.5px solid var(--pri); border-radius: var(--r); padding: 14px; margin: 10px 0; scroll-margin-top: 10px; }
+.sit h2 { margin: 2px 0 8px; font-size: 1.1rem; }
+.sit-cat { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--pri); font-weight: 700; }
+.sit-primero { background: #fffbeb; border-left: 4px solid #f59e0b; padding: 8px 10px; border-radius: 6px; font-size: .9rem; margin-bottom: 10px; }
+.sit-lbl { font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--sub); margin: 12px 0 6px; }
+.sit-lbl.rec { color: #15803d; }
+.reg-med { display: flex; gap: 10px; justify-content: space-between; align-items: flex-start; border: 1px solid var(--line); border-radius: 10px; padding: 10px; margin-bottom: 6px; background: #fff; }
+.reg-med.choca { border-color: var(--danger); background: var(--danger-bg); }
+.reg-pres { color: var(--sub); font-size: .85rem; }
+.reg-ind { font-size: .92rem; margin-top: 3px; }
+.al-badge { color: var(--danger); font-weight: 600; font-size: .82rem; margin-top: 4px; }
+.sit-alt { border: 1px solid var(--line); border-radius: 10px; margin-bottom: 6px; background: #f8fafa; }
+.sit-alt summary { padding: 10px 12px; cursor: pointer; font-weight: 600; font-size: .92rem; list-style-position: inside; }
+.sit-alt.aplica { border-color: var(--pri); background: #f0fdfa; }
+.sit-alt-body { padding: 0 10px 10px; }
+.sit-ic { display: inline-block; width: 1.4em; }
+.sit-badge { display: inline-block; margin-left: 6px; font-size: .72rem; background: var(--pri); color: #fff; border-radius: 999px; padding: 1px 8px; vertical-align: middle; }
+.sit-nota { font-size: .88rem; margin: 4px 0 6px; }
+.sit-otra { font-size: .78rem; font-weight: 700; color: var(--sub); margin: 6px 0 4px; }
+.sit-evitar { background: var(--danger-bg); color: var(--danger); border-radius: 8px; padding: 8px 10px; margin-top: 10px; font-size: .9rem; }
+.sit-fuentes { font-size: .78rem; color: var(--sub); margin-top: 6px; } .sit-fuentes a { color: var(--pri); }
+.reg-med .btn { white-space: nowrap; flex-shrink: 0; }

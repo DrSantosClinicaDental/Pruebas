@@ -43,7 +43,11 @@ Publicado en GitHub Pages: repositorio DrSantosClinicaDental/Pruebas, carpeta /e
 - Guía de regularización (doc en Claude): https://claude.ai/artifact/22NLaWjGR7yAyjvwvcunYt
 - Publicado en https://drsantosclinicadental.github.io/Pruebas/ (repo DrSantosClinicaDental/Pruebas, raíz; sw v1.3.0).
 
+## Hecho (sesión 4)
+- Vademécum por situación clínica (js/situaciones.js + js/views/situacion-ui.js): 21 situaciones en 7 categorías (dolor, infección, cirugía e implantes, encías, profilaxis, mucosa, niños). Cada una: "Primero" (tratamiento local), recomendado, alternativas (dolor intenso, alergia o contraindicación a AINE, alergia a penicilina con o sin anafilaxia, embarazo, niño, falla), evitar y fuentes (ADA 2024 dolor, ADA 2019 antibióticos, AHA, Cochrane implantes, AAPD 2025, FDA, HSE, SDCEP). En la receta resalta "Aplica a este paciente" y marca en rojo lo que choca con alergias; botón Agregar a la receta. MEDS_EXTRA añade cefalexina, dexametasona, nistatina, fluconazol, valaciclovir, aciclovir y triamcinolona. sw v1.4.0.
+
 ## Pendiente
+- Constancia dental para paciente (azafata): en espera de los datos de la exploración.
 - Nube cifrada: requiere que el usuario cree cuenta en Supabase y elija contraseña maestra (cifrado en el teléfono; si la olvida, no hay recuperación).
 - Indicaciones postoperatorias por procedimiento (editables, imprimibles y para enviar).
 - **Sesión 3:** consentimientos por especialidad (texto original, firma en pantalla), indicaciones postoperatorias editables, documentación COFEPRIS/COESPRIS (bitácora de esterilización digital e imprimible: fecha, instrumental, ciclo/lote, temperatura y presión, inicio y fin, indicador químico, control biológico, responsable).

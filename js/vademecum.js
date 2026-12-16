@@ -154,5 +154,5 @@ export function conflictoAlergia(med, hc) {
   const txt = [d.alergiaMed, d.alergiaReaccion].filter(Boolean).join(' ').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   if (!txt || !med?.claves) return null;
   const c = med.claves.find(k => txt.includes(k));
-  return c ? `El paciente tiene registrada alergia que coincide con "${c}" (${d.alergiaMed}).` : null;
+  return c ? `Alergia registrada: ${d.alergiaMed}.` : null;
 }

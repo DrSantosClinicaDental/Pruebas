@@ -2,14 +2,19 @@ import { getConfig, setConfig, uid } from '../db.js';
 import { esc, fmtFecha, toast } from '../ui.js';
 import { PERFIL_DEFAULT } from '../schemas.js';
 import { catalogo } from './receta.js';
+import { montarSelector } from './situacion-ui.js';
 
 export async function render(el) {
   const { meds, validado } = await catalogo();
   const perfil = { ...PERFIL_DEFAULT, ...(await getConfig('perfil', {})) };
   const pend = meds.filter(m => !validado[m.id]).length;
 
+  const tab = sessionStorage.getItem('vadTab') || 'sit';
   el.innerHTML = `
     <h1>Vademécum</h1>
+    <div class="tabs"><button data-tab="sit" class="${tab === 'sit' ? 'on' : ''}">Por situación clínica</button><button data-tab="med" class="${tab === 'med' ? 'on' : ''}">Medicamentos</button></div>
+    <div id="vSit" class="${tab === 'sit' ? '' : 'hidden'}"></div>
+    <div id="vMed" class="${tab === 'med' ? '' : 'hidden'}">
     <p class="sub">${meds.length} medicamentos · ${pend ? `<strong>${pend} pendientes de validar</strong>` : 'todos validados'}</p>
     <div class="alert warn">Las dosis son de referencia y vienen de la fuente indicada en cada medicamento. Revíselas y toque <strong>Validar</strong>; quedará registrado con su nombre, cédula y fecha.</div>
     <input type="search" id="q" class="search" placeholder="Buscar medicamento">
@@ -22,7 +27,9 @@ export async function render(el) {
         <textarea name="adulto" rows="2" placeholder="Indicación habitual en adulto"></textarea>
         <input name="claves" placeholder="Palabras de alergia a vigilar, separadas por coma">
         <button class="btn primary">Agregar</button>
-      </form></details>`;
+      </form></details></div>`;
+  montarSelector(el.querySelector('#vSit'), { meds });
+  el.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => { sessionStorage.setItem('vadTab', b.dataset.tab); render(el); }));
 
   const pinta = q => {
     const t = q.toLowerCase();
