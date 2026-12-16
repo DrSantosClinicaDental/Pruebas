@@ -79,13 +79,16 @@ export function leerSecciones(form, secciones) {
 }
 
 // Versión de solo lectura (para impresión). Omite campos vacíos.
-export function renderLectura(secciones, d = {}) {
-  return secciones.map(s => {
+export function renderLectura(secciones, d = {}, { agruparVacias = false } = {}) {
+  const vacias = [];
+  const html = secciones.map(s => {
     const filas = s.campos.map(c => [c, legible(c, d[c.id])]).filter(([, v]) => v);
+    if (!filas.length && agruparVacias) { vacias.push(s.titulo); return ''; }
     return `<section class="p-sec"><h3>${esc(s.titulo)}</h3>${filas.length
       ? `<dl>${filas.map(([c, v]) => `<div class="${v.length > 60 ? 'wide' : ''}"><dt>${esc(c.label.replace(' *', ''))}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`
       : '<p class="vacio">Sin datos registrados.</p>'}</section>`;
   }).join('');
+  return html + (vacias.length ? `<p class="vacio p-vacias"><b>Sin datos registrados en:</b> ${vacias.map(esc).join(' · ')}.</p>` : '');
 }
 
 function legible(c, v) {

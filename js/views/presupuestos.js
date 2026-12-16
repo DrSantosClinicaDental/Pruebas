@@ -139,7 +139,7 @@ export async function imprimirPresupuesto(el, pid, prid) {
       <p class="pie">Precios en pesos mexicanos. El plan puede modificarse si durante el tratamiento se encuentran condiciones no visibles al momento del diagnóstico; cualquier cambio se informará y presupuestará antes de realizarse. Este documento no es un comprobante fiscal.</p>
       <div class="firmas f2"><div><span></span>Acepto el presupuesto · Nombre y firma del paciente o tutor</div><div><span></span>${esc(({ ...PERFIL_DEFAULT, ...(await getConfig('perfil', {})) }).odontologo)}</div></div>
     </article>`;
-  activarImpresion(el);
+  activarImpresion(el, { nombre: `Presupuesto ${pr.folio} ${nombreCompleto(p)}` });
 }
 
 export async function recibo(el, pid, prid, pagoId) {
@@ -156,5 +156,5 @@ export async function recibo(el, pid, prid, pagoId) {
       <div class="firmas f1"><div><span></span>${esc(perfil.odontologo)}<br>Recibió</div></div>
       <p class="pie">Registrado ${fmtFechaHora(x.registrado)}. Este recibo no es un comprobante fiscal.</p>
     </article>`;
-  activarImpresion(el);
+  activarImpresion(el, { nombre: `Recibo ${pr.folio} ${nombreCompleto(p)}` });
 }

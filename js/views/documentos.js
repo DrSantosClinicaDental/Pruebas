@@ -1,5 +1,5 @@
 import { all, get, put, uid, getConfig } from '../db.js';
-import { esc, nombreCompleto, edad, fmtFecha, hoyISO, diaLocal, volver, encabezado, barraImpresion, activarImpresion, imprimir } from '../ui.js';
+import { esc, nombreCompleto, edad, fmtFecha, hoyISO, diaLocal, volver, encabezado, barraImpresion, activarImpresion } from '../ui.js';
 import { PERFIL_DEFAULT } from '../schemas.js';
 import { CONSENTIMIENTOS, PROTOCOLOS, CLINICOS, AVISO_PRIVACIDAD, BITACORAS } from '../docs-contenido.js';
 import { odontogramaSVG } from './odontograma.js';
@@ -49,11 +49,11 @@ export async function catalogo(el) {
 }
 
 // ---------- Visor común ----------
-async function pagina(el, titulo, cuerpo, { horizontal = false, alImprimir } = {}) {
-  el.innerHTML = `${volver('#/documentos', 'Documentos')}
+async function pagina(el, titulo, cuerpo, { horizontal = false, alImprimir, antes = '' } = {}) {
+  el.innerHTML = `${volver('#/documentos', 'Documentos')}${antes}
     ${barraImpresion()}
-    <article class="doc docbn${horizontal ? ' horizontal' : ''}">${await encabezado(titulo)}${cuerpo}</article>`;
-  el.querySelectorAll('[data-print]').forEach(b => b.addEventListener('click', () => { alImprimir?.(); imprimir(horizontal ? 'horizontal' : 'carta'); }));
+    <article class="doc docbn">${await encabezado(titulo)}${cuerpo}</article>`;
+  activarImpresion(el, { tamano: horizontal ? 'horizontal' : 'carta', onPrint: alImprimir });
 }
 
 const firmas = (lista) => `<div class="firmas f${lista.length}">${lista.map(t => `<div><span></span>${t}</div>`).join('')}</div>`;
@@ -148,56 +148,64 @@ export async function ver(el, tipo, clave, pid) {
   el.innerHTML = '<p class="card">Documento no encontrado. <a href="#/documentos">Volver</a></p>';
 }
 
-// ---------- Historia clínica en blanco ----------
+// ---------- Historia clínica en blanco (NOM-013-SSA2-2015, 9.2) ----------
 async function hcBlanco(el, p) {
-  const sn = items => items.map(i => `<span class="sn">${esc(i)}: ☐ Sí ☐ No</span>`).join('');
-  const ahf = ['Diabetes', 'Hipertensión', 'Cardiopatías', 'Cáncer', 'Epilepsia', 'Malformaciones', 'Enf. renal', 'Enf. hepática', 'Coagulación', 'Autoinmunes', 'Mentales'];
-  const perio = arc => `<table class="perio"><thead><tr><th></th>${arc.map(d => `<th>${d}</th>`).join('')}</tr></thead><tbody>
-    ${['Movilidad', 'Furca', 'Sangrado', 'Sond. V', 'Sond. P/L', 'Recesión'].map(r => `<tr><th>${r}</th>${arc.map(() => '<td></td>').join('')}</tr>`).join('')}</tbody></table>`;
-  const cuerpo = `<div class="hcb">
-    <p class="doc-meta">Expediente núm. ${L(25)} · Fecha de la primera consulta: ${L(30)}</p>
-    <h3>1. Ficha de identificación</h3>
-    <div class="gf">
-      <span>Nombre: ${L(110)}</span><span>Sexo: ☐ M ☐ H</span>
-      <span>Fecha de nacimiento: ${L(28)}</span><span>Edad: ${L(12)}</span><span>CURP: ${L(50)}</span>
-      <span>Ocupación: ${L(45)}</span><span>Escolaridad: ${L(30)}</span><span>Estado civil: ${L(25)}</span>
-      <span>Domicilio: ${L(120)}</span><span>Celular: ${L(35)}</span>
-      <span>Tutor (menores): ${L(70)}</span><span>Emergencia (nombre y tel.): ${L(70)}</span>
-      <span>Vivienda y servicios (agua, drenaje, luz): ${L(60)}</span><span>Grupo y Rh: ${L(15)}</span>
+  const c = (label, s = 4) => `<span class="c s${s}"><b>${label}</b><span class="ln"></span></span>`;
+  const k = (items, cls = '') => `<div class="chk ${cls}">${items.map(i => `<span>☐ ${i}</span>`).join('')}</div>`;
+  const h = (n, t, nota = '') => `<h3>${n}. ${t}${nota ? `<span class="nota-h">${nota}</span>` : ''}</h3>`;
+  const perio = arc => `<table class="perio"><thead><tr><th class="lbl"></th>${arc.map(d => `<th>${d}</th>`).join('')}</tr></thead><tbody>
+    ${['Movilidad', 'Furca', 'Sangrado', 'Sondaje V', 'Sondaje P/L', 'Recesión'].map(r => `<tr><th>${r}</th>${arc.map(() => '<td></td>').join('')}</tr>`).join('')}</tbody></table>`;
+  const cuerpo = `<div class="hc2">
+    <div class="cmp">${c('Expediente núm.', 4)}${c('Fecha de la primera consulta', 5)}${c('Hora', 3)}</div>
+    ${h(1, 'Ficha de identificación')}
+    <div class="cmp">
+      ${c('Nombre completo', 8)}${c('Fecha de nacimiento', 4)}
+      ${c('Edad', 2)}<span class="c s2"><b>Sexo</b> ☐ M ☐ H</span>${c('CURP', 4)}${c('Estado civil', 4)}
+      ${c('Ocupación', 4)}${c('Escolaridad', 4)}${c('Celular', 4)}
+      ${c('Domicilio', 9)}${c('Grupo y Rh', 3)}
+      ${c('Vivienda y servicios (agua, drenaje, luz)', 6)}${c('Correo', 6)}
+      ${c('Padre, madre o tutor (menores)', 6)}${c('En emergencia avisar a (tel.)', 6)}
     </div>
-    <h3>2. Motivo de consulta y padecimiento actual (en palabras del paciente)</h3>
-    <p>${L(185)}<br>${L(185)}</p>
-    <h3>3. Antecedentes heredofamiliares (marque P padre, M madre, H hermanos, A abuelos)</h3>
-    <div class="gf ahf">${ahf.map(x => `<span>${x}: ${L(14)}</span>`).join('')}<span>Otros: ${L(50)}</span></div>
-    <h3>4. Antecedentes personales patológicos</h3>
-    <div class="gf">${sn(['Diabetes', 'Hipertensión', 'Cardiopatía / marcapasos', 'Endocarditis o fiebre reumática', 'Asma / enf. respiratoria', 'Epilepsia', 'Enf. renal', 'Hepatitis', 'VIH / ITS', 'Sangrado prolongado', 'Anemia', 'Tiroides', 'Cáncer / radio o quimioterapia', 'Osteoporosis', 'Enf. autoinmune', 'Padec. psiquiátrico'])}</div>
-    <p>Detalles (evolución, control): ${L(140)}<br>Cirugías, hospitalizaciones y transfusiones: ${L(110)}<br>Padecimientos bucales previos y complicaciones con anestesia o tratamientos dentales: ${L(70)}</p>
-    <h3 class="alerta">5. Alergias y medicamentos</h3>
-    <p>Alergias: ☐ Niega · Medicamentos: ${L(60)} · ☐ Látex ☐ Anestésico ☐ Yodo ☐ Otros: ${L(30)}<br>Medicamentos actuales (dosis): ${L(140)}<br>☐ Anticoagulantes ☐ Antiagregantes ☐ Bisfosfonatos / antirresortivos ☐ Corticosteroides · Embarazo: ☐ No ☐ Sí, ${L(10)} sem. · Lactancia: ☐ No ☐ Sí</p>
-    <h3>6. Antecedentes no patológicos y hábitos</h3>
-    <p>Cepillado al día: ${L(10)} · Hilo / enjuague: ${L(20)} · Última visita dental: ${L(30)} · Alimentación: ${L(30)}<br>Tabaco: ☐ No ☐ Sí, ${L(25)} · Alcohol: ${L(20)} · Otras sustancias: ${L(25)} · Bruxismo ☐ Onicofagia ☐ Respiración oral ☐ Otro: ${L(20)}</p>
-    <h3>7. Interrogatorio por aparatos y sistemas</h3>
-    <div class="gf">${['Cardiovascular', 'Respiratorio', 'Digestivo', 'Genitourinario', 'Endocrino', 'Nervioso', 'Hematológico', 'Musculoesquelético'].map(x => `<span>${x}: ${L(40)}</span>`).join('')}</div>
-    <h3>8. Signos vitales y somatometría</h3>
-    <p>TA: ${L(18)} mmHg · FC: ${L(12)} lpm · FR: ${L(12)} rpm · Temp.: ${L(12)} °C · Peso: ${L(12)} kg · Talla: ${L(12)} cm</p>
-    <h3>9. Exploración de cabeza, cuello y cavidad bucal</h3>
-    <div class="gf">${['Cabeza y cuello', 'ATM', 'Ganglios', 'Labios', 'Carrillos', 'Lengua', 'Piso de boca', 'Paladar', 'Orofaringe', 'Encía', 'Oclusión', 'Higiene oral'].map(x => `<span>${x}: ${L(36)}</span>`).join('')}</div>
+    ${h(2, 'Motivo de consulta y padecimiento actual', '(en palabras del paciente)')}
+    <div class="cmp">${c('Motivo de consulta', 12)}${c('Padecimiento actual (inicio, evolución, síntomas)', 12)}</div>
+    ${h(3, 'Antecedentes heredofamiliares', 'Anote: P padre · M madre · H hermanos · A abuelos · O otros')}
+    <div class="cmp">${['Diabetes', 'Hipertensión', 'Cardiopatías', 'Cáncer', 'Epilepsia', 'Malformaciones', 'Enf. renal', 'Enf. hepática', 'Coagulación', 'Autoinmunes', 'Mentales', 'Otros'].map(x => c(x, 3)).join('')}</div>
+    ${h(4, 'Antecedentes personales patológicos', 'Marque lo que padece o ha padecido')}
+    ${k(['Diabetes', 'Hipertensión arterial', 'Cardiopatía / marcapasos', 'Endocarditis / fiebre reumática', 'Asma / enf. respiratoria', 'Epilepsia / convulsiones', 'Enfermedad renal', 'Hepatitis / enf. hepática', 'VIH / infección transmisible', 'Sangrado prolongado', 'Anemia', 'Enfermedad tiroidea', 'Cáncer / radio o quimioterapia', 'Osteoporosis', 'Enf. autoinmune / artritis', 'Padecimiento psiquiátrico'])}
+    <div class="cmp">${c('Detalle (evolución, tratamiento, control)', 12)}${c('Cirugías, hospitalizaciones, transfusiones o complicaciones con anestesia o tratamientos dentales', 12)}</div>
+    <div class="al">
+    ${h(5, 'Alergias y medicamentos')}
+    ${k(['Niega alergias', 'Penicilinas', 'AINE (ibuprofeno…)', 'Látex', 'Anestésico local', 'Yodo'], 'c6')}
+    <div class="cmp">${c('Otras alergias y reacción', 12)}${c('Medicamentos actuales (nombre, dosis, frecuencia)', 12)}</div>
+    ${k(['Anticoagulantes', 'Antiagregantes', 'Antirresortivos (bisfosfonatos)', 'Corticosteroides'])}
+    <div class="cmp"><span class="c s4"><b>Embarazo</b>&nbsp;☐ No ☐ Sí</span>${c('Semanas de gestación', 4)}<span class="c s4"><b>Lactancia</b>&nbsp;☐ No ☐ Sí</span></div>
+    </div>
+    ${h(6, 'Antecedentes no patológicos y hábitos')}
+    <div class="cmp">${c('Cepillado al día', 4)}${c('Hilo, enjuague u otros', 4)}${c('Última visita dental', 4)}
+      ${c('Alimentación', 4)}${c('Tabaco (cantidad y años)', 4)}${c('Alcohol', 4)}</div>
+    ${k(['Bruxismo', 'Onicofagia', 'Respiración oral', 'Succión digital', 'Morder objetos', 'Otras sustancias'], 'c6')}
+    ${h(7, 'Interrogatorio por aparatos y sistemas', 'SA = sin alteraciones')}
+    <div class="cmp">${['Cardiovascular', 'Respiratorio', 'Digestivo', 'Genitourinario', 'Endocrino', 'Nervioso', 'Hematológico', 'Musculoesquelético', 'Piel y anexos'].map(x => c(x, 4)).join('')}</div>
+    ${h(8, 'Signos vitales y somatometría')}
+    <div class="cmp">${c('TA (mmHg)', 2)}${c('FC (lpm)', 2)}${c('FR (rpm)', 2)}${c('Temp. (°C)', 2)}${c('Peso (kg)', 2)}${c('Talla (cm)', 2)}</div>
+    ${h(9, 'Exploración de cabeza, cuello y cavidad bucal')}
+    <div class="cmp">${['Cabeza y cuello', 'ATM', 'Ganglios', 'Labios', 'Carrillos', 'Lengua', 'Piso de boca', 'Paladar', 'Orofaringe', 'Encía', 'Oclusión', 'Higiene oral'].map(x => c(x, 3)).join('')}</div>
     <section class="salto"></section>
-    <h3>10. Odontograma inicial (rojo: patología o pendiente · azul: existente o realizado)</h3>
+    ${h(10, 'Odontograma inicial', 'Rojo: patología o pendiente · Azul: existente o realizado')}
     <div class="odo-print">${odontogramaSVG('mixta', {}, null)}</div>
-    <h3>11. Periodontograma</h3>
+    ${h(11, 'Periodontograma', 'Sondaje en mm (tres sitios por cara)')}
     ${perio([18, 17, 16, 15, 14, 13, 12, 11, 21, 22, 23, 24, 25, 26, 27, 28])}
     ${perio([48, 47, 46, 45, 44, 43, 42, 41, 31, 32, 33, 34, 35, 36, 37, 38])}
-    <h3>12. Estudios auxiliares de diagnóstico (con interpretación)</h3>
-    <p>${L(185)}<br>${L(185)}</p>
-    <h3>13. Diagnóstico (CIE) y pronóstico</h3>
-    <p>${L(185)}<br>Pronóstico: ☐ Bueno ☐ Reservado ☐ Malo · Riesgo ASA: ${L(10)}</p>
-    <h3>14. Plan de tratamiento por fases</h3>
-    <table class="bit"><thead><tr><th>Fase</th><th>Tratamiento</th><th>O.D.</th></tr></thead><tbody>
+    ${h(12, 'Estudios auxiliares de diagnóstico', 'con interpretación')}
+    <div class="cmp">${c('', 12)}${c('', 12)}</div>
+    ${h(13, 'Diagnóstico (CIE-10) y pronóstico')}
+    <div class="cmp">${c('Diagnóstico', 12)}${c('', 12)}<span class="c s6"><b>Pronóstico</b> ☐ Bueno ☐ Reservado ☐ Malo</span>${c('Riesgo ASA', 6)}</div>
+    ${h(14, 'Plan de tratamiento por fases')}
+    <table class="bit"><thead><tr><th style="width:28%">Fase</th><th>Tratamiento</th><th style="width:16%">O.D.</th></tr></thead><tbody>
       ${['Urgencia', 'Control de enfermedad / periodontal', 'Restauradora', 'Rehabilitación', 'Mantenimiento'].map(f => `<tr><td>${f}</td><td></td><td></td></tr>`).join('')}</tbody></table>
-    <h3>15. Citas</h3>
-    <table class="bit"><thead><tr><th>Fecha</th><th>Actividad</th><th>Firma del paciente</th></tr></thead><tbody>${'<tr><td></td><td></td><td></td></tr>'.repeat(3)}</tbody></table>
-    <p class="decl">Declaro que la información proporcionada es verdadera y completa.</p>
+    ${h(15, 'Citas')}
+    <table class="bit"><thead><tr><th style="width:18%">Fecha</th><th>Actividad</th><th style="width:30%">Firma del paciente</th></tr></thead><tbody>${'<tr><td></td><td></td><td></td></tr>'.repeat(3)}</tbody></table>
+    <p class="decl">Declaro que la información proporcionada es verdadera y que no he omitido datos sobre mi salud.</p>
     ${firmas(['Nombre y firma del paciente o representante', `${esc(p.odontologo)}<br>Cédula profesional ${esc(p.cedula)}`])}
     <p class="pie">Contenido conforme a NOM-013-SSA2-2015, numeral 9.2. Conservar al menos 5 años desde la última atención.</p></div>`;
   return pagina(el, 'Historia clínica odontológica', cuerpo);
@@ -218,13 +226,13 @@ async function bitacoraPacientes(el, p) {
   rxs.forEach(r => add(r.pacienteId, r.fecha, 'Receta ' + r.folio));
   pacs.forEach(x => x.creado && add(x.id, diaLocal(x.creado), 'Registro de paciente'));
   const lista = [...filas.values()].sort((a, b) => a.f.localeCompare(b.f) || nombreCompleto(a.p).localeCompare(nombreCompleto(b.p)));
-  const cuerpo = `<div class="toolbar no-print"><label class="inline">Del <input type="date" id="bpd" value="${desde}"></label><label class="inline">al <input type="date" id="bph" value="${hasta}"></label></div>
-    <p class="pie">Periodo: ${fmtFecha(desde)} a ${fmtFecha(hasta)}</p>
+  const antes = `<div class="toolbar no-print"><label class="inline">Del <input type="date" id="bpd" value="${desde}"></label><label class="inline">al <input type="date" id="bph" value="${hasta}"></label></div>`;
+  const cuerpo = `<p class="pie">Periodo: ${fmtFecha(desde)} a ${fmtFecha(hasta)}</p>
     <table class="bit"><thead><tr><th>Fecha</th><th>Expediente</th><th>Paciente</th><th>Edad</th><th>Sexo</th><th>Atención realizada</th></tr></thead><tbody>
     ${lista.map(r => `<tr><td>${fmtFecha(r.f)}</td><td>${esc(r.p.folio)}</td><td>${esc(nombreCompleto(r.p))}</td><td>${esc(edad(r.p.fechaNac))}</td><td>${esc((r.p.sexo || '').slice(0, 1))}</td><td>${esc([...r.act].join('; '))}</td></tr>`).join('')}
     ${'<tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>'.repeat(Math.max(4, 12 - lista.length))}</tbody></table>
     <p class="pie">Responsable: ${esc(p.odontologo)} · Firma: ${L(50)}</p>`;
-  await pagina(el, 'Bitácora diaria de pacientes', cuerpo, { horizontal: true });
+  await pagina(el, 'Bitácora diaria de pacientes', cuerpo, { horizontal: true, antes });
   ['#bpd', '#bph'].forEach((s, i) => el.querySelector(s).addEventListener('change', e => { sessionStorage.setItem(i ? 'bpHasta' : 'bpDesde', e.target.value); bitacoraPacientes(el, p); }));
 }
 
@@ -246,6 +254,6 @@ async function letrero(el, clave, p) {
       <p>Consulte el aviso de privacidad integral en recepción${p.web ? ` o en ${esc(p.web)}` : ''}.</p></div>`,
   }[clave];
   if (!t) { el.innerHTML = '<p class="card">Letrero no encontrado.</p>'; return; }
-  el.innerHTML = `${volver('#/documentos', 'Documentos')}${barraImpresion()}<article class="doc docbn letrero">${t}<p class="let-pie">${esc(p.clinica)}</p></article>`;
+  el.innerHTML = `${volver('#/documentos', 'Documentos')}${barraImpresion()}<article class="doc docbn letrero"><div class="let-caja">${t}<p class="let-pie">${esc(p.clinica)}</p></div></article>`;
   activarImpresion(el);
 }

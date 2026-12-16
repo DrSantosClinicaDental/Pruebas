@@ -176,5 +176,5 @@ export async function ver(el, pid, rid) {
       <div class="rx-firma"><span></span>${esc(r.elaboro)}<br>Cédula profesional ${esc(r.cedula)}<br><small>Firma autógrafa</small></div>
     </article>`;
   el.querySelector('[data-tamano]').addEventListener('change', e => setConfig('tamReceta', e.target.value));
-  activarImpresion(el);
+  activarImpresion(el, { nombre: `Receta ${r.folio} ${nombreCompleto(p)}` });
 }

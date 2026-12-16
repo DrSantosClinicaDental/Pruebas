@@ -65,34 +65,52 @@ export async function hashPin(pin) {
   return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
-// ---------- Impresión (HP u otra impresora vía Android/iOS) ----------
-// window.print() abre el diálogo del sistema: ahí se elige la impresora HP o "Guardar como PDF".
-export function imprimir(tamano = 'carta') {
-  let st = document.getElementById('page-size');
-  if (!st) { st = document.createElement('style'); st.id = 'page-size'; document.head.appendChild(st); }
-  st.textContent = tamano === 'media'
-    ? '@page { size: 139.7mm 215.9mm; margin: 8mm; } body { font-size: 9.5pt !important; }'
-    : tamano === 'horizontal' ? '@page { size: letter landscape; margin: 10mm; }'
-    : '@page { size: letter; margin: 12mm; }';
-  setTimeout(() => window.print(), 50);
-}
+// ---------- Impresión, vista previa y PDF ----------
+// Todo documento se arma en hojas reales (js/hojas.js): lo que se ve es lo que se imprime.
+import { montar, imprimirHojas, generarPDF, vistaPrevia } from './hojas.js';
 
 export const AYUDA_IMPRESORA = `<details class="ayuda-print no-print"><summary>¿Cómo imprimir en mi impresora HP?</summary>
   <ol>
     <li>Conecte el teléfono a la <strong>misma red Wi-Fi</strong> que la impresora.</li>
-    <li>Solo la primera vez, en el Samsung: <em>Ajustes → Conexiones → Más ajustes de conexión → Impresión</em> y active <strong>HP Print Service Plugin</strong> (o "Servicio de impresión predeterminado"). Si no aparece, instálelo desde Play Store. En iPhone no hace falta: se usa AirPrint.</li>
-    <li>Toque <strong>Imprimir</strong>. Arriba de la vista previa cambie "Guardar como PDF" por su <strong>impresora HP</strong>, revise el tamaño de papel y toque el botón de imprimir.</li>
+    <li>Solo la primera vez, en el Samsung: <em>Ajustes → Conexiones → Más ajustes de conexión → Impresión</em> y active <strong>HP Print Service Plugin</strong> (o "Servicio de impresión predeterminado"). En iPhone no hace falta: se usa AirPrint.</li>
+    <li>Toque <strong>Imprimir</strong> y elija su <strong>impresora HP</strong>. Si la impresión no respeta los márgenes, use <strong>Descargar PDF</strong> e imprima el PDF: sale idéntico a la vista previa.</li>
   </ol></details>`;
 
-// Botonera estándar: Imprimir + (opcional) tamaño de papel + ayuda.
-export function barraImpresion({ conTamano = false, tamano = 'carta' } = {}) {
+export function barraImpresion({ conTamano = false, tamano = 'carta', previa = false } = {}) {
   return `<div class="print-bar no-print"><div class="btn-row">
-    <button class="btn primary" data-print>🖨 Imprimir / PDF</button>
+    ${previa ? '<button class="btn primary" data-previa>👁 Vista previa</button>' : ''}
+    <button class="btn${previa ? '' : ' primary'}" data-print>🖨 Imprimir</button>
+    <button class="btn" data-pdf>⬇ Descargar PDF</button>
     ${conTamano ? `<select data-tamano class="sel-tamano"><option value="media"${tamano === 'media' ? ' selected' : ''}>Media carta</option><option value="carta"${tamano === 'carta' ? ' selected' : ''}>Carta</option></select>` : ''}
   </div>${AYUDA_IMPRESORA}</div>`;
 }
-export function activarImpresion(el) {
-  el.querySelectorAll('[data-print]').forEach(b => b.addEventListener('click', () => imprimir(el.querySelector('[data-tamano]')?.value || 'carta')));
+
+// inline: la pantalla muestra las hojas (documentos). inline:false: pantallas de trabajo con vista previa aparte.
+export function activarImpresion(el, { tamano, inline = true, nombre, onPrint } = {}) {
+  const art = el.querySelector('article.doc');
+  if (!art) return;
+  const sel = el.querySelector('[data-tamano]');
+  const tam = () => sel?.value || tamano || 'carta';
+  const nom = () => nombre || (art._orig || art).querySelector('.doc-title')?.textContent || 'documento';
+  const origen = () => (inline ? art._orig : art);
+  if (inline) {
+    montar(art, tam());
+    let h; const re = () => { clearTimeout(h); h = setTimeout(() => art.isConnected && montar(art, tam()), 200); };
+    window.addEventListener('resize', re);
+    window.addEventListener('hashchange', () => window.removeEventListener('resize', re), { once: true });
+  }
+  sel?.addEventListener('change', () => inline && montar(art, tam()));
+  const pdf = async btn => {
+    onPrint?.();
+    const txt = btn?.textContent; if (btn) { btn.disabled = true; btn.textContent = 'Generando PDF…'; }
+    try { const r = await generarPDF(origen(), tam(), nom()); if (r === 'descargado') toast('PDF descargado'); }
+    catch (e) { console.error(e); toast('No se pudo generar el PDF', 'err'); }
+    finally { if (btn) { btn.disabled = false; btn.textContent = txt; } }
+  };
+  el.querySelectorAll('[data-print]').forEach(b => b.addEventListener('click', () => { onPrint?.(); imprimirHojas(origen(), tam()); }));
+  el.querySelectorAll('[data-pdf]').forEach(b => b.addEventListener('click', () => pdf(b)));
+  el.querySelectorAll('[data-previa]').forEach(b => b.addEventListener('click', () =>
+    vistaPrevia(origen(), tam(), nom(), { onPrint: () => { onPrint?.(); imprimirHojas(origen(), tam()); }, onPdf: () => pdf() })));
 }
 
 export const volver = (href, texto = 'Volver') => `<a class="back no-print" href="${href}">‹ ${texto}</a>`;

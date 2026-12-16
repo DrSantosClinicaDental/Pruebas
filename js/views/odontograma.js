@@ -157,14 +157,14 @@ export async function render(el, pid) {
         ${tabla(lista)}
         ${tx ? '<div class="firmas print-only-grid"><div><span></span>Acepto el plan y presupuesto · Nombre y firma del paciente o tutor</div><div><span></span>Nombre, firma y cédula del odontólogo</div></div>' : ''}
       </article>
-      ${barraImpresion()}`;
+      ${barraImpresion({ previa: true })}`;
 
     el.querySelector('#den').value = st.den;
     el.querySelector('#den').addEventListener('change', e => { st.den = e.target.value; draw(); });
     el.querySelector('#fecha').addEventListener('change', e => { st.fecha = e.target.value || hoyISO(); draw(); });
     el.querySelectorAll('[data-modo]').forEach(b => b.addEventListener('click', () => { st.modo = b.dataset.modo; sessionStorage.setItem('odoModo', st.modo); st.sel = null; draw(); }));
     el.querySelectorAll('svg.odonto .diente').forEach(g => g.addEventListener('click', () => { st.sel = g.dataset.od; st.caras = []; draw(true); }));
-    activarImpresion(el);
+    activarImpresion(el, { inline: false, nombre: `${tx ? 'Plan' : 'Odontograma'} ${nombreCompleto(p)}` });
 
     const pn = el.querySelector('#panel');
     if (pn) {

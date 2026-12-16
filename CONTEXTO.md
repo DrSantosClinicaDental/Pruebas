@@ -38,9 +38,10 @@ Publicado en GitHub Pages: repositorio DrSantosClinicaDental/Pruebas, carpeta /e
 ## Hecho (sesión 3)
 - Sección Documentos (#/documentos, js/views/documentos.js + js/docs-contenido.js): HC en blanco de 2 hojas (NOM-013 9.2), 11 consentimientos (NOM-013 9.6.9 + NOM-004 10.1.1, dos testigos; al imprimirlos con paciente se registran en el store consentimientos), carta de alta voluntaria (9.7), aviso de privacidad integral y simplificado (LFPDPPP 2025), 7 protocolos de control de infecciones, 10 protocolos clínicos, 6 bitácoras horizontales + bitácora diaria de pacientes generada desde la app, letreros (lavado de manos, RPBI, rayos X, privacidad). El letrero antitabaco se imprime del manual oficial de COFEPRIS.
 - Presupuestos (#/presupuestos/:pid): precio libre por concepto, descuento $ o %, vigencia, importar del plan del odontograma, anticipos y abonos con recibo imprimible, pagos anulables con motivo. Sin IVA. DB_VERSION 2 (store presupuestos).
-- Impresión: imprimir('carta' | 'media' | 'horizontal'); documentos en blanco y negro.
+- Impresión: js/hojas.js pagina cada <article class="doc"> en hojas reales (carta, horizontal, media carta) con medidas en mm/pt. La pantalla muestra esas hojas a escala; Imprimir usa las mismas hojas (#print-root, @page margin 0) y Descargar PDF las rasteriza con html2canvas + jsPDF (vendor/, en caché offline). En móvil el PDF se comparte (Guardar en Archivos / Imprimir). Pantallas de trabajo (odontograma, notas) usan Vista previa en ventana completa. Estilos de hoja: bloque '.hoja' en app.css (sin @media print salvo #print-root y visor).
+- HC en blanco rediseñada en rejilla de 12 columnas (.hc2), 2 hojas exactas.
 - Guía de regularización (doc en Claude): https://claude.ai/artifact/22NLaWjGR7yAyjvwvcunYt
-- Publicado en https://drsantosclinicadental.github.io/Pruebas/ (repo DrSantosClinicaDental/Pruebas, raíz; sw v1.2.0).
+- Publicado en https://drsantosclinicadental.github.io/Pruebas/ (repo DrSantosClinicaDental/Pruebas, raíz; sw v1.3.0).
 
 ## Pendiente
 - Nube cifrada: requiere que el usuario cree cuenta en Supabase y elija contraseña maestra (cifrado en el teléfono; si la olvida, no hay recuperación).

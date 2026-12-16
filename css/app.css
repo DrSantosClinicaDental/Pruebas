@@ -114,16 +114,8 @@ legend { font-weight: 700; padding: 0 6px; color: var(--pri-2); }
 .nota-head small { color: var(--sub); }
 .firma-linea { margin-top: 30px; border-top: 1px solid #333; width: 220px; text-align: center; font-size: .78rem; }
 
-@page { size: letter; margin: 12mm; }
-@media print {
-  body { background: #fff; font-size: 11pt; }
-  main { padding: 0; max-width: none; }
-  .no-print, .bottomnav, .back, #toast { display: none !important; }
-  .print-only { display: block; }
-  .doc, .doc .card { border: 0; padding: 0; margin: 0; border-radius: 0; }
-  .nota { break-inside: avoid; border-top: 1px solid #999 !important; padding-top: 8px !important; margin-top: 10px !important; }
-  a { color: inherit; text-decoration: none; }
-}
+
+
 
 /* ---------- Sesión 2 ---------- */
 .btn.sm { min-height: 36px; padding: 0 10px; font-size: .86rem; }
@@ -186,15 +178,10 @@ body.con-visor { overflow: hidden; }
 .rx-firma { margin: 40px auto 0; width: 260px; text-align: center; font-size: .82rem; } .rx-firma span { display: block; border-top: 1px solid #333; margin-bottom: 4px; }
 .vad p { margin: .3rem 0; font-size: .9rem; }
 
-@media print {
-  .print-only-grid { display: grid !important; }
-  svg.odonto { min-width: 0; } .odonto-wrap { border: 0; padding: 0; }
-  body.con-visor > *:not(.visor) { display: none !important; }
-  .visor { position: static; background: #fff; } .visor-img img { width: 100% !important; filter: none; } .visor-info { color: #000; background: #fff; }
-}
+
 .print-only-grid { display: none; }
 @media screen and (max-width: 480px) { .tabla .c-fecha { display: none; } }
-@media print { svg.odonto .diente.sel .hit { fill: transparent; stroke: none; } }
+
 .totales { margin-top: 8px; font-size: .9rem; } .totales div { display: flex; justify-content: space-between; padding: 3px 5px; }
 .totales .saldo { font-weight: 700; border-top: 1px solid var(--line); }
 
@@ -234,15 +221,7 @@ body.con-visor { overflow: hidden; }
 .pr-items input { min-height: 38px; padding: 6px; } .w-od { width: 70px; } .w-num { width: 90px; }
 .pr-items td { vertical-align: middle; }
 .inline select, .inline input { width: auto; flex: 1; }
-@media print {
-  .docbn, .docbn *, .doc, .doc * { color: #000 !important; }
-  .doc-head { border-color: #000 !important; }
-  .p-sec h3 { background: none !important; border-bottom: 1px solid #000; border-radius: 0; }
-  .letrero { padding-top: 30mm; } .let-t { font-size: 30pt; } .let-g { font-size: 22pt; } .let-s, .let-pasos, .let-txt { font-size: 15pt; } .bio { font-size: 90pt; }
-  .docbn { font-size: 9.5pt; }
-  .bit tbody td { height: 7mm; }
-  svg.odonto .cara { stroke: #000; }
-}
+
 .hcb { font-size: .8rem; }
 .hcb h3 { margin: 6px 0 3px; font-size: .82rem; }
 .hcb p { margin: 2px 0; }
@@ -251,15 +230,123 @@ body.con-visor { overflow: hidden; }
 .hcb .odo-print { max-width: 78%; margin: 0 auto; }
 .hcb .bit { font-size: .72rem; } .hcb .bit tbody td { height: 5.5mm; }
 .hcb .firmas { margin-top: 28px; }
-@media print {
-  .hcb { font-size: 8pt; } .hcb h3 { font-size: 8.5pt; margin: 4px 0 2px; }
-  .hcb .gf, .hcb .sn { font-size: 7.6pt; } .hcb .perio td, .hcb .perio th { height: 4mm; }
-  .hcb .bit tbody td { height: 5.5mm; }
-}
+
 .hcb .perio tbody th { width: 14mm; white-space: nowrap; }
 .hcb .odo-print { max-width: 70%; }
-@media print { .hcb .perio td, .hcb .perio th { height: 3.6mm; padding: 0; } .hcb .bit tbody td { height: 5mm; } }
+
 .hcb .odo-print { max-width: 60%; }
 .hcb .decl { margin-top: 4px; }
-@media print { .hcb .firmas { margin-top: 22px; } .hcb .bit th, .hcb .bit td { padding: 1px 4px; } .hcb .bit tbody td { height: 4.6mm; } .hcb h3 { margin: 3px 0 1px; } }
+
 .rx-meta { display: flex; justify-content: space-between; gap: 10px; font-size: .85rem; margin: 4px 0 8px; }
+
+/* ================= Hojas (vista previa = impresión = PDF) ================= */
+.doc.montado { background: none; border: 0; padding: 0; margin-top: 6px; }
+.hojas-vista { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; }
+.hoja-marco { background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.18), 0 0 0 1px rgba(0,0,0,.06); overflow: hidden; flex: none; }
+.hoja { background: #fff; color: #000; box-sizing: border-box; position: relative; overflow: hidden; transform-origin: top left;
+  border: 0 !important; border-radius: 0 !important; margin: 0 !important; font: 10pt/1.35 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+.hoja * { color: #000 !important; }
+.hoja-num { position: absolute; right: 12mm; bottom: 5mm; font-size: 7pt; }
+.hoja .doc-head { border-bottom: 1.5pt solid #000; padding-bottom: 2mm; gap: 4mm; font-size: 8.5pt; line-height: 1.3; }
+.hoja .doc-clinica { font-size: 11.5pt; }
+.hoja .doc-logo { max-height: 16mm; max-width: 32mm; }
+.hoja .doc-title { font-size: 12.5pt; margin: 3mm 0 1mm; letter-spacing: .02em; }
+.hoja .doc-meta { font-size: 8.5pt; margin: 0 0 2mm; text-align: center; }
+.hoja .doc-alerta { border: 1.2pt solid #000; font-size: 9.5pt; padding: 1.5mm 3mm; border-radius: 0; }
+.hoja .card { border: 0; padding: 0; margin: 0; background: none; }
+.hoja .nota { border-top: .8pt solid #000 !important; padding-top: 2mm; margin-top: 3mm; }
+.hoja .nota-head small { font-size: 7.5pt; }
+.hoja .p-sec { margin-top: 2.5mm; }
+.hoja .p-sec h3 { background: none; border-bottom: .8pt solid #000; border-radius: 0; font-size: 9.5pt; padding: .5mm 0; margin: 0 0 1.2mm; }
+.hoja .p-sec dl { font-size: 8.8pt; gap: .8mm 5mm; }
+.hoja .p-sec dt { font-size: 7.3pt; }
+.hoja .vacio { font-size: 8pt; }
+.hoja .firmas { margin-top: 14mm; gap: 12mm; font-size: 8pt; }
+.hoja .firmas span { border-top: .8pt solid #000; margin-bottom: 1mm; }
+.hoja .firma-linea { border-top: .8pt solid #000; margin-top: 10mm; width: 60mm; font-size: 7.5pt; }
+.hoja .tabla, .hoja .bit { font-size: 8.5pt; }
+.hoja .bit th, .hoja .bit td { border: .6pt solid #000; padding: .8mm 1.2mm; }
+.hoja .bit tbody td { height: 7mm; }
+.hoja .tabla th, .hoja .tabla td { border-bottom: .6pt solid #000; padding: 1mm; }
+.hoja .estado { background: none !important; border: .6pt solid #000; padding: 0 1.5mm; }
+.hoja .totales { font-size: 9pt; margin-top: 2mm; } .hoja .totales div { padding: .6mm 1mm; } .hoja .totales .saldo { border-top: .8pt solid #000; }
+.hoja svg.odonto { min-width: 0; width: 100%; }
+.hoja .odonto-wrap { border: 0; padding: 0; background: none; }
+.hoja svg.odonto .diente.sel .hit { fill: transparent; stroke: none; }
+.hoja svg.odonto .cara { stroke: #000; stroke-width: .7; }
+.hoja .tabla-tit { font-size: 10.5pt; margin: 3mm 0 1mm; }
+.hoja.docbn { font-size: 9.5pt; line-height: 1.38; }
+.hoja.docbn h2 { font-size: 10.5pt; margin: 2mm 0; }
+.hoja.docbn h3 { font-size: 9.5pt; margin: 3mm 0 1mm; padding: 0 0 .5mm; border-bottom: .9pt solid #000; }
+.hoja.docbn p { margin: 1.2mm 0; }
+.hoja.docbn .pie { font-size: 7.5pt; }
+.hoja .cons dt { margin-top: 2mm; } .hoja .cons ul { margin: .5mm 0; padding-left: 5mm; }
+.hoja .linea { border-bottom: .6pt solid #000; min-width: 20mm; height: 4mm; }
+.hoja .consent-box { border: .9pt solid #000; padding: 2.5mm 3mm; }
+.hoja .doc-control { font-size: 7.5pt; border-top: .8pt solid #000; margin-top: 5mm; }
+.hoja .pasos { padding-left: 6mm; } .hoja .pasos li { margin-bottom: 1.4mm; }
+.hoja .rx-meta { font-size: 8.5pt; }
+.hoja .rx-pac { border: .8pt solid #000; border-radius: 0; font-size: 9pt; padding: 1.5mm 3mm; }
+.hoja .rx-simbolo { font-size: 18pt; margin-top: 3mm; }
+.hoja .rx-firma { margin-top: 16mm; width: 70mm; font-size: 8pt; } .hoja .rx-firma span { border-top: .8pt solid #000; }
+/* letreros: contenido centrado verticalmente en la hoja */
+.hoja.letrero.listo .hoja-cuerpo { height: 100%; display: flex; align-items: center; justify-content: center; }
+.hoja .let-caja { text-align: center; width: 100%; }
+.hoja .let-t { font-size: 30pt; line-height: 1.1; margin: 4mm 0; } .hoja .let-g { font-size: 21pt; margin: 6mm 0; }
+.hoja .let-s { font-size: 14pt; } .hoja .let-pasos { font-size: 15pt; max-width: 150mm; } .hoja .let-pasos li { margin: 2.5mm 0; }
+.hoja .let-txt { font-size: 13.5pt; max-width: 160mm; } .hoja .let-txt p { margin: 3mm 0; }
+.hoja .bio { font-size: 80pt; } .hoja .let-pie { margin-top: 12mm; font-size: 10pt; }
+/* media carta */
+.hoja.receta, .hoja.media { font-size: 9pt; }
+
+/* ---------- Historia clínica en blanco (rejilla de 12 columnas) ---------- */
+.hc2 { font-size: 8pt; line-height: 1.25; }
+.hc2 h3 { font-size: 8.8pt !important; margin: 2.6mm 0 1.2mm !important; padding: .4mm 1.5mm !important; border: 0 !important; background: #e9e9e9; }
+.hoja .hc2 h3 { background: #e9e9e9 !important; }
+.hc2 .cmp { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 3mm; row-gap: 1.3mm; }
+.hc2 .c { display: flex; align-items: flex-end; gap: 1.2mm; white-space: nowrap; min-width: 0; grid-column: span 4; }
+.hc2 .c b { font-weight: 600; }
+.hc2 .c .ln { flex: 1; min-width: 4mm; border-bottom: .6pt solid #000; height: 3.6mm; }
+.hc2 .s2 { grid-column: span 2; } .hc2 .s3 { grid-column: span 3; } .hc2 .s5 { grid-column: span 5; } .hc2 .s6 { grid-column: span 6; }
+.hc2 .s7 { grid-column: span 7; } .hc2 .s8 { grid-column: span 8; } .hc2 .s9 { grid-column: span 9; } .hc2 .s12 { grid-column: span 12; }
+.hc2 .chk { display: grid; grid-template-columns: repeat(4, 1fr); gap: .9mm 3mm; margin: .6mm 0 1.2mm; }
+.hc2 .chk.c6 { grid-template-columns: repeat(6, auto); justify-content: start; }
+.hc2 .nota-h { font-size: 7pt; font-weight: 400; margin-left: 2mm; }
+.hc2 .odo-print { width: 74%; margin: 0 auto; }
+.hc2 .perio { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 6.6pt; margin: 0 0 1.5mm; }
+.hc2 .perio th, .hc2 .perio td { border: .5pt solid #000; height: 3.6mm; padding: 0; text-align: center; }
+.hc2 .perio tbody th { width: 13mm; text-align: left; padding-left: .8mm; white-space: nowrap; }
+.hc2 .bit { font-size: 7.8pt; margin: .5mm 0; }
+.hc2 .bit tbody td { height: 5mm; }
+.hc2 .firmas { margin-top: 12mm; }
+.hc2 .decl { font-style: italic; margin: 2mm 0 0; }
+.hc2 .al { border: .8pt solid #000; padding: 1mm 2mm; }
+
+/* ---------- Vista previa a pantalla completa ---------- */
+.preview-ov { position: fixed; inset: 0; z-index: 60; background: #5f6b72; display: flex; flex-direction: column; }
+.preview-bar { display: flex; gap: 6px; align-items: center; padding: 8px; padding-top: calc(8px + env(safe-area-inset-top)); background: #1f2933; }
+.preview-t { color: #cbd5e1; font-size: .8rem; flex: 1; text-align: center; }
+.preview-body { flex: 1; overflow: auto; padding: 14px; }
+
+/* ---------- Impresión ---------- */
+#print-root { position: absolute; left: -20000px; top: 0; }
+@media print {
+  body.imprimiendo > *:not(#print-root) { display: none !important; }
+  body.imprimiendo { background: #fff; }
+  body.imprimiendo #print-root { position: static; }
+  #print-root .hoja { break-after: page; page-break-after: always; transform: none !important; }
+  #print-root .hoja:last-child { break-after: auto; page-break-after: auto; }
+  body.con-visor:not(.imprimiendo) > *:not(.visor) { display: none !important; }
+  .visor { position: static; background: #fff; } .visor-bar { display: none !important; }
+  .visor-img img { width: 100% !important; filter: none; } .visor-info { color: #000; background: #fff; }
+}
+.hc2 .cmp { row-gap: 1mm; }
+.hc2 h3 { margin: 2mm 0 1mm !important; }
+.hc2 .chk { margin: .3mm 0 .8mm; gap: .7mm 3mm; }
+.hc2 .odo-print { width: 62%; }
+.hc2 .perio th, .hc2 .perio td { height: 3.3mm; }
+.hc2 .bit tbody td { height: 4.6mm; }
+.hc2 .firmas { margin-top: 9mm; }
+.hc2 .al { padding: .5mm 2mm 1mm; }
+.hc2 .perio .lbl { width: 15mm; } .hc2 .perio tbody th { font-size: 6.2pt; }
+.p-vacias { margin-top: 3mm; }

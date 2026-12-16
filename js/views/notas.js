@@ -19,7 +19,7 @@ export async function render(el, pid) {
           <p class="hint">Una vez guardada, la nota no se puede modificar. Para corregirla, agregue una nota nueva que lo indique.</p>
           <div class="actions"><button class="btn primary" type="submit">Guardar nota</button></div></form>
       </details>
-      ${notas.length ? barraImpresion() : ''}
+      ${notas.length ? barraImpresion({ previa: true }) : ''}
     </div>
     <article class="doc doc-notas">
       <div class="print-only">${await encabezado('Notas de evolución')}
@@ -31,7 +31,7 @@ export async function render(el, pid) {
       </div>`).join('') || '<p class="empty no-print">Sin notas registradas.</p>'}
     </article>`;
 
-  activarImpresion(el);
+  activarImpresion(el, { inline: false, nombre: `Notas ${nombreCompleto(p)}` });
   el.querySelector('#nf').addEventListener('submit', async e => {
     e.preventDefault();
     const data = leerSecciones(e.target, NOTA_SCHEMA);
