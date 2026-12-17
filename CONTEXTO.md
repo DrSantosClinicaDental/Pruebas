@@ -1,68 +1,56 @@
-# CONTEXTO — Expediente Dr. Santos Clínica Dental (PWA)
+# CONTEXTO — App "Expediente Dr. Santos Clínica Dental" (PWA)
 
-Pega este archivo al iniciar una sesión nueva.
+Adjunte este archivo y el .zip de la app al iniciar una conversación nueva.
+Estado al 16 de diciembre de 2026 · versión publicada **v1.6.0** (commit 20b3611).
 
-## Decisiones tomadas
-- Usuario único (C.D. Sebastián Roberto Santos Sánchez, céd. 15499482, UACJ). Máx. 2 dispositivos; principal: Samsung S23.
-- Datos SOLO en el teléfono (IndexedDB). Sin servidor. Respaldo manual en JSON (Respaldo → Compartir/Descargar); restaurar = reemplazar todo.
-- Publicación: GitHub Pages, cuenta DrSantosClinicaDental. El código es público; los datos de pacientes nunca salen del teléfono.
-- Sin herramientas de compilación: HTML + CSS + JavaScript (módulos ES). Se edita y se sube tal cual.
-- Notación dental FDI. Expediente apegado a NOM-004-SSA3-2012: historias versionadas (no se sobrescriben), notas de evolución inmutables, bitácora interna (store `auditoria`).
-- Recetas: impresas para firma autógrafa (RIS art. 29). Dosis del vademécum con campos "fuente" y "validado por"; calculadora pediátrica orientativa con tope máximo.
+## Para Claude: cómo trabajar con este usuario
+- Usuario: C.D. Sebastián Roberto Santos Sánchez, Cirujano Dentista (UACJ), cédula 15499482. Clínica "Dr. Santos Clínica Dental", Av. Plutarco Elías Calles #315, Col. Colegio, C.P. 32340, Cd. Juárez, Chih. Trabaja solo. Sitio público para pacientes: clinicadentaldrsantos.com (no tiene relación con la app).
+- Escribe en español de México; responder en español, claro y sin tecnicismos (no es programador).
+- Tiene plan de $20: ahorrar tokens. No reescribir archivos que ya funcionan; editar solo lo necesario; respuestas breves.
+- Reglas del usuario: **no inventar ni un mínimo detalle**; investigar en internet y citar fuentes confiables (normas, guías, etiquetas oficiales); redactar con texto original (no copiar sus formatos); todo imprimible en **blanco y negro** en su impresora HP y descargable en PDF, con vista previa idéntica a la impresión. Todo procedimiento se hace en la unidad dental (no mencionar quirófano ni área de lavado de manos).
+- Ya autorizó que Claude haga los cambios y los suba a GitHub ("tú harás todo").
+- Los datos de pacientes nunca van al repositorio (es público).
 
-## Estructura
+## Dónde está
+- App: https://drsantosclinicadental.github.io/Pruebas/ (GitHub Pages, rama main, raíz).
+- Repo: DrSantosClinicaDental/Pruebas. Para trabajar: adjuntar el repo a la sesión (add_repo) y clonarlo, o descomprimir el .zip.
+- Publicar: copiar los archivos al clon del repo, **subir `VERSION` en sw.js** (y agregar archivos nuevos a la lista `ARCHIVOS` de sw.js), commit y push. En el iPhone el usuario cierra y abre la app para ver la versión nueva.
+- Probar en local: `python3 -m http.server 8765` en la carpeta de la app + Playwright (viewport 390×844). Revisar los PDF descargados rasterizándolos.
+- Guía de regularización sanitaria (doc en Claude): https://claude.ai/artifact/22NLaWjGR7yAyjvwvcunYt
+
+## Tecnología
+- HTML + CSS + JavaScript (módulos ES), sin compilación. PWA instalable (iPhone 15 Pro en Safari; después Samsung S23).
+- Datos solo en el teléfono: IndexedDB (`js/db.js`, DB_VERSION 2). Stores: config, pacientes, historias, notas, odontograma, estudios, recetas, consentimientos, bitacoras, presupuestos, auditoria. Respaldo manual en JSON.
+- PIN opcional (SHA-256). Rutas con hash en `js/app.js`.
+- Impresión: `js/hojas.js` arma hojas reales (carta 215.9×279.4 mm, horizontal, media carta) y las muestra a escala. Imprimir usa `#print-root` con `@page margin 0`; PDF con html2canvas + jsPDF (`vendor/`). Clases: `.salto` (hoja nueva), `.nosplit`, `.firmas`. En `ui.js`: `activarImpresion(el,{tamano,nombre})`, `barraImpresion()`, `encabezado()`, `logoSrc(perfil)`.
+
+## Archivos principales
 ```
-index.html, manifest.webmanifest, sw.js (subir VERSION en cada cambio)
-css/app.css
-js/app.js        rutas (#/...), PIN, registro del service worker
-js/db.js         IndexedDB: config, pacientes, historias, notas, odontograma, estudios, recetas,
-                 consentimientos, bitacoras, auditoria (ya creados) + exportar/importar
-js/ui.js         utilidades, encabezado de impresión, hashPin
-js/forms.js      motor de formularios (text, number, date, select, check, checks, matrix, yesnolist, calc)
-js/schemas.js    PERFIL, PACIENTE, HC_GENERAL, ESPECIALIDADES (7), NOTA
-js/views/        inicio, pacientes (lista/form/detalle), historia (editar/imprimir/alertasClinicas),
-                 notas, perfil (logo + PIN + ayuda impresora), respaldo,
-                 odontograma (hallazgos / plan con costos), estudios (visor), receta (calculadora + ver), vademecum
-js/odonto-catalogo.js  códigos del odontograma (FDI, caras V/P/L/M/D/O/I)
-js/vademecum.js  fármacos, presentaciones, rangos pediátricos con fuente, calcular(), conflictoAlergia()
+index.html, manifest.webmanifest, sw.js, css/app.css, assets/ (logo-drsantos.png azul, logo-drsantos-negro.png = predeterminado)
+js/app.js  db.js  ui.js  hojas.js  forms.js  schemas.js
+js/vademecum.js      fármacos base, calcular() pediátrico, conflictoAlergia()
+js/situaciones.js    CATEGORIAS, SITUACIONES (dolor, infección, cirugía, encías, profilaxis, mucosa, niños) con fuentes; MEDS_EXTRA
+js/farmaco-info.js   contraindicaciones, control (antibiótico / Fracción III), noUS, MARCAS verificadas, regex ESTUPEFACIENTES y FRACCION_III
+js/receta-util.js    formas, frecuencias, Sig en español e inglés, cantidad con letra
+js/indicaciones.js   indicaciones al paciente por procedimiento (extracción, terceros, endodoncia, blanqueamiento, implantes, resinas, prótesis, periodoncia, ortodoncia, alveolitis, aftas)
+js/docs-contenido.js consentimientos, protocolos, aviso de privacidad, bitácoras
+js/views/  inicio, pacientes, historia, notas, odontograma, estudios, receta, vademecum, situacion-ui, documentos, presupuestos, perfil, respaldo
 ```
-`alertasClinicas(hc)` en historia.js devuelve alergias y medicamentos de riesgo → reutilizar en el recetario.
 
-## Hecho (sesión 1)
-PWA instalable, perfil profesional precargado, PIN, pacientes con folio DS-0001, historia clínica general + 7 módulos por especialidad, impresión/PDF, notas de evolución, respaldo/restauración.
+## Qué hace la app hoy
+- Pacientes (folio DS-0001), historia clínica general + 7 especialidades (versionada), alertas clínicas, notas de evolución inmutables, odontograma FDI con plan y costos, estudios (fotos/PDF con visor), presupuestos con anticipos y abonos (sin IVA), respaldo.
+- Documentos imprimibles: HC en blanco (2 hojas), 11 consentimientos (2 testigos), alta voluntaria, aviso de privacidad, protocolos de esterilización y clínicos, bitácoras, letreros con diseño (lavado de manos, RPBI, rayos X, privacidad).
+- Vademécum interactivo por situación clínica, con recomendado, alternativas según el paciente (dolor intenso, otro AINE, metamizol, clonixinato, tramadol como último recurso, hipertensión, alergias, embarazo, niño), contraindicaciones, marcas y fuentes.
+- Recetas (#/recetas): elegir México o USA; datos del paciente; medicamentos desde el vademécum, por situación o con la calculadora pediátrica; indicaciones al paciente editables. Hoja carta completa con logo B/N, sello y firma al pie. México: genérico + marca de ejemplo + leyenda de genérico intercambiable; controlados de Fracción III (tramadol, benzodiacepinas) en hoja aparte; estupefacientes bloqueados; "Fin de la prescripción" con número en letra y espacio en blanco cancelado; hoja para el paciente con medicamentos e indicaciones. USA: bilingüe, solo no controlados y vendidos en EE. UU., domicilio del paciente y teléfono del consultorio obligatorios.
 
-## Hecho (sesión 2)
-Impresión unificada (ui.js: barraImpresion/activarImpresion/imprimir con tamaño Carta o Media carta + ayuda para impresora HP vía HP Print Service Plugin). Odontograma SVG con hallazgos y plan (rojo pendiente / azul realizado), registros anulables con motivo, filtro "ver al" por fecha, precios recordados, impresión de plan y presupuesto con firmas. Estudios: subir varias fotos/PDF, tipo, fecha, O.D., visor con zoom, negativo, brillo y contraste, compartir, anular. Receta: calculadora pediátrica (tope por toma y por día, redondeo a 0.5 mL o 0.1 mL en gotas, edad mínima), alerta de alergia cruzada, folio R-00001, impresión media carta. Vademécum con validación por fármaco y medicamentos propios.
-Publicado en GitHub Pages: repositorio DrSantosClinicaDental/Pruebas, carpeta /expediente (sw VERSION v1.1.0).
-
-## Hecho (sesión 3)
-- Sección Documentos (#/documentos, js/views/documentos.js + js/docs-contenido.js): HC en blanco de 2 hojas (NOM-013 9.2), 11 consentimientos (NOM-013 9.6.9 + NOM-004 10.1.1, dos testigos; al imprimirlos con paciente se registran en el store consentimientos), carta de alta voluntaria (9.7), aviso de privacidad integral y simplificado (LFPDPPP 2025), 7 protocolos de control de infecciones, 10 protocolos clínicos, 6 bitácoras horizontales + bitácora diaria de pacientes generada desde la app, letreros (lavado de manos, RPBI, rayos X, privacidad). El letrero antitabaco se imprime del manual oficial de COFEPRIS.
-- Presupuestos (#/presupuestos/:pid): precio libre por concepto, descuento $ o %, vigencia, importar del plan del odontograma, anticipos y abonos con recibo imprimible, pagos anulables con motivo. Sin IVA. DB_VERSION 2 (store presupuestos).
-- Impresión: js/hojas.js pagina cada <article class="doc"> en hojas reales (carta, horizontal, media carta) con medidas en mm/pt. La pantalla muestra esas hojas a escala; Imprimir usa las mismas hojas (#print-root, @page margin 0) y Descargar PDF las rasteriza con html2canvas + jsPDF (vendor/, en caché offline). En móvil el PDF se comparte (Guardar en Archivos / Imprimir). Pantallas de trabajo (odontograma, notas) usan Vista previa en ventana completa. Estilos de hoja: bloque '.hoja' en app.css (sin @media print salvo #print-root y visor).
-- HC en blanco rediseñada en rejilla de 12 columnas (.hc2), 2 hojas exactas.
-- Guía de regularización (doc en Claude): https://claude.ai/artifact/22NLaWjGR7yAyjvwvcunYt
-- Publicado en https://drsantosclinicadental.github.io/Pruebas/ (repo DrSantosClinicaDental/Pruebas, raíz; sw v1.3.0).
-
-## Hecho (sesión 4)
-- Vademécum por situación clínica (js/situaciones.js + js/views/situacion-ui.js): 21 situaciones en 7 categorías (dolor, infección, cirugía e implantes, encías, profilaxis, mucosa, niños). Cada una: "Primero" (tratamiento local), recomendado, alternativas (dolor intenso, alergia o contraindicación a AINE, alergia a penicilina con o sin anafilaxia, embarazo, niño, falla), evitar y fuentes (ADA 2024 dolor, ADA 2019 antibióticos, AHA, Cochrane implantes, AAPD 2025, FDA, HSE, SDCEP). En la receta resalta "Aplica a este paciente" y marca en rojo lo que choca con alergias; botón Agregar a la receta. MEDS_EXTRA añade cefalexina, dexametasona, nistatina, fluconazol, valaciclovir, aciclovir y triamcinolona. sw v1.4.0.
+## Normas y datos ya verificados (no volver a investigar salvo duda)
+- Receta MX: RIS arts. 29 y 30 (nombre, domicilio y cédula impresos; fecha y firma autógrafa; dosis, presentación, vía, frecuencia y duración). Impresa por computadora es válida; el sello no es requisito.
+- Antibióticos: solo con receta; la farmacia la sella, registra y retiene; no se surte pasado el tiempo del tratamiento (Acuerdo de 2010).
+- Tramadol: Fracción III desde el 14-jul-2026 (receta ordinaria con cédula, retenida). Estupefacientes: recetario especial con código de barras (permiso COFEPRIS-03-006-A).
+- Texas: receta escrita original de dentista mexicano solo para medicamentos no controlados (22 TAC §291.34(b)(2)(C)); no copias, fotos ni fax.
+- NOM-004-SSA3-2012, NOM-013-SSA2-2015, NOM-087-SEMARNAT-SSA1-2002, LFPDPPP 2025.
 
 ## Pendiente
-- Constancia dental para paciente (azafata): en espera de los datos de la exploración.
-- Nube cifrada: requiere que el usuario cree cuenta en Supabase y elija contraseña maestra (cifrado en el teléfono; si la olvida, no hay recuperación).
-- Indicaciones postoperatorias por procedimiento (editables, imprimibles y para enviar).
-- **Sesión 3:** consentimientos por especialidad (texto original, firma en pantalla), indicaciones postoperatorias editables, documentación COFEPRIS/COESPRIS (bitácora de esterilización digital e imprimible: fecha, instrumental, ciclo/lote, temperatura y presión, inicio y fin, indicador químico, control biológico, responsable).
-
-## Sesión 5 — Recetas (v1.5.0)
-- Nueva sección **Recetas** (`#/recetas`, mosaico en Inicio). Flujo: elegir 🇲🇽 México / 🇺🇸 USA → datos del paciente (registrado o a mano; fecha = hoy) → medicamentos (vademécum, situación clínica o calculadora pediátrica; indicación generada y editable) → indicaciones posoperatorias opcionales por procedimiento (`js/indicaciones.js`, editables).
-- `js/receta-util.js`: formas, frecuencias, texto en español/inglés (Sig), cantidad a surtir con número y letra, lista de controlados en USA.
-- Hoja carta completa: logo, datos del odontólogo, tabla del paciente, ℞, recuadro de sello y línea de firma al pie; hoja 2 con indicaciones al paciente. USA: bilingüe, Disp/Refills, domicilio del paciente obligatorio, teléfono del consultorio obligatorio, bloquea controlados (22 TAC §291.34(b)(2)(C)). México: RIS arts. 29 y 30.
-- Logo de la clínica por defecto (`assets/logo-drsantos.png`, extraído de la foto) en todos los documentos; en Perfil se puede quitar o cambiar (`logo:'none'` = sin logo). `logoSrc()` en ui.js.
-- Rutas nuevas: `#/recetas`, `#/receta/nueva(/mx|us)`, `#/receta/ver/:id`. Las recetas antiguas siguen abriendo.
-- Pruebas: /tmp/rx.py (flujo MX y USA, PDF 2 hojas, bloqueo de tramadol).
-
-## Sesión 6 — Vademécum ampliado y receta segura (v1.6.0)
-- `js/farmaco-info.js`: contraindicaciones clave, clasificación (antibiótico = farmacia retiene; Fracción III = controlado), `noUS` (no se vende en EE. UU.), marcas verificadas por presentación (Tempra, Flanax, Dolac, Cataflam DD, Arcoxia, Neo-Melubrina, Dorixina, Dorixina Flam, Dalacin C, Flagyl, Augmentin, Vantal, Perioxidin). Regex de estupefacientes (bloquea) y Fracción III.
-- Nuevos fármacos: naproxeno sódico 550, diclofenaco potásico 50, etoricoxib 90 (máx. 3 días), metamizol 500, clonixinato 125/250, clonixinato/diclofenaco 250/50, bencidamina 0.15 %; ketorolaco y paracetamol/tramadol con datos de etiqueta FDA. Tramadol = Fracción III desde 14-jul-2026.
-- Situaciones: alternativas de dolor (otro AINE, metamizol, clonixinato, tramadol último recurso, hipertensión, AINE contraindicado, embarazo, niño); alveolitis con manejo local (Cochrane 2022); aftas con bencidamina, clorhexidina y triamcinolona. Indicaciones al paciente: alveolitis y aftas.
-- Receta: marca de ejemplo editable + leyenda de intercambiable; controlados Fracción III en hoja aparte (folio -C); hoja para el paciente con tabla de medicamentos + indicaciones; "Fin de la prescripción: N (letra)"; espacio en blanco cancelado con línea; estupefacientes bloqueados; en USA bloquea los que no se venden allá. Logo por defecto en blanco y negro.
-- Prueba: /tmp/rx2.py.
+1. Nube cifrada (Supabase): el usuario debe crear la cuenta y elegir una contraseña maestra (el cifrado se hace en el teléfono; si la olvida, no hay recuperación). Esperando su decisión.
+2. Revisar en Vademécum → Medicamentos y tocar "Validar" en cada fármaco nuevo (lo hace el usuario).
+3. Opcional: cambiar el nombre del repositorio "Pruebas" por uno formal.
