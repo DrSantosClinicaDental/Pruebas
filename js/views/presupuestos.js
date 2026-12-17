@@ -1,4 +1,4 @@
-import { get, put, uid, byIndex, getConfig, setConfig } from '../db.js';
+import { get, put, all, uid, byIndex, getConfig, setConfig } from '../db.js';
 import { esc, nombreCompleto, edad, fmtFecha, fmtFechaHora, hoyISO, toast, volver, encabezado, barraImpresion, activarImpresion } from '../ui.js';
 import { PERFIL_DEFAULT } from '../schemas.js';
 import { HALLAZGOS, TRATAMIENTOS } from '../odonto-catalogo.js';
@@ -26,18 +26,122 @@ export async function lista(el, pid) {
       <button class="btn primary" id="nuevo">+ Nuevo</button></div>
     <ul class="list">${prs.map(x => { const c = calcular(x); return `<li><a href="#/presupuesto/${pid}/${x.id}"><strong>${esc(x.folio)} · ${dinero(c.total)}</strong>
       <small>${fmtFecha(x.fecha)} · ${esc(x.estado)} · Pagado ${dinero(c.pagado)} · Saldo ${dinero(c.saldo)}</small></a></li>`; }).join('') || '<li class="empty">Sin presupuestos.</li>'}</ul>`;
-  el.querySelector('#nuevo').addEventListener('click', async () => {
-    const pr = { id: uid(), pacienteId: pid, folio: await folio(), fecha: hoyISO(), creado: new Date().toISOString(), vigencia: 30,
-      items: [], descuento: 0, descTipo: '$', notas: '', formaPago: '', estado: 'Vigente', pagos: [] };
-    await put('presupuestos', pr);
-    location.hash = `#/presupuesto/${pid}/${pr.id}`;
+  el.querySelector('#nuevo').addEventListener('click', () => crear(pid));
+}
+
+async function crear(pid) {
+  const pr = { id: uid(), pacienteId: pid, folio: await folio(), fecha: hoyISO(), creado: new Date().toISOString(), vigencia: 30,
+    items: [], descuento: 0, descTipo: '$', notas: '', formaPago: '', estado: 'Vigente', pagos: [] };
+  await put('presupuestos', pr);
+  location.hash = `#/presupuesto/${pid}/${pr.id}`;
+}
+
+// ---------- Lista de precios (se guarda en el teléfono, config 'precios') ----------
+async function listaPrecios() {
+  let l = await getConfig('precios', null);
+  if (!l) { // primera vez: los tratamientos del odontograma, sin precio, para que el doctor los llene
+    l = TRATAMIENTOS.filter(t => !t.id.startsWith('otro')).map(t => ({ id: uid(), nombre: t.nombre, precio: '' }));
+    await setConfig('precios', l);
+  }
+  return l;
+}
+const norm = s => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+const vencido = pr => { const v = new Date(pr.fecha + 'T12:00:00'); v.setDate(v.getDate() + (+pr.vigencia || 30)); return pr.estado === 'Vigente' && v < new Date(); };
+
+// ---------- Apartado general (#/presupuestos) ----------
+export async function general(el) {
+  const [prs, pacs] = await Promise.all([all('presupuestos'), all('pacientes')]);
+  const pm = Object.fromEntries(pacs.map(p => [p.id, p]));
+  prs.sort((a, b) => b.creado.localeCompare(a.creado));
+  const mes = hoyISO().slice(0, 7);
+  let porCobrar = 0, nCobrar = 0, cobradoMes = 0;
+  prs.forEach(x => {
+    const c = calcular(x);
+    if (['Aceptado', 'Terminado'].includes(x.estado) && c.saldo > 0) { porCobrar += c.saldo; nCobrar++; }
+    (x.pagos || []).forEach(y => { if (!y.anulado && (y.fecha || '').startsWith(mes)) cobradoMes += +y.monto || 0; });
   });
+  const FILTROS = [['todos', 'Todos'], ['saldo', 'Con saldo'], ['Vigente', 'Vigentes'], ['Aceptado', 'Aceptados'], ['Terminado', 'Terminados'], ['Cancelado', 'Cancelados']];
+  let filtro = 'todos', q = '';
+  el.innerHTML = `<h1>Presupuestos</h1>
+    <div class="totales card"><div><span>Por cobrar (${nCobrar} presupuesto${nCobrar === 1 ? '' : 's'})</span><span>${dinero(porCobrar)}</span></div>
+      <div><span>Cobrado este mes</span><span>${dinero(cobradoMes)}</span></div>
+      <div><span>Vigentes sin aceptar</span><span>${prs.filter(x => x.estado === 'Vigente').length}</span></div></div>
+    <div class="pais-sel"><a class="pais" href="#/presupuestos/nuevo"><b>+</b>Nuevo presupuesto</a><a class="pais" href="#/precios"><b>$</b>Lista de precios</a></div>
+    <div class="chips" id="fil">${FILTROS.map(([k, t]) => `<label class="chip"><input type="radio" name="fil" value="${k}"${k === filtro ? ' checked' : ''}><span>${t}</span></label>`).join('')}</div>
+    <input type="search" id="q" class="search" placeholder="Buscar por paciente o folio" autocomplete="off">
+    <ul class="list" id="lst"></ul>`;
+  const lst = el.querySelector('#lst');
+  const pinta = () => {
+    const t = norm(q);
+    const f = prs.filter(x => {
+      const c = calcular(x);
+      if (filtro === 'saldo' ? !(['Aceptado', 'Terminado'].includes(x.estado) && c.saldo > 0) : filtro !== 'todos' && x.estado !== filtro) return false;
+      return !t || norm([nombreCompleto(pm[x.pacienteId]), x.folio, pm[x.pacienteId]?.folio].join(' ')).includes(t);
+    });
+    lst.innerHTML = f.map(x => { const c = calcular(x); return `<li><a href="#/presupuesto/${x.pacienteId}/${x.id}"><strong>${esc(nombreCompleto(pm[x.pacienteId]) || 'Paciente eliminado')} · ${dinero(c.total)}</strong>
+      <small>${esc(x.folio)} · ${fmtFecha(x.fecha)} · ${esc(x.estado)}${vencido(x) ? ' (vencido)' : ''} · Pagado ${dinero(c.pagado)} · Saldo ${dinero(c.saldo)}</small></a></li>`; }).join('')
+      || `<li class="empty">${prs.length ? 'Sin coincidencias.' : 'Aún no hay presupuestos.'}</li>`;
+  };
+  el.querySelector('#fil').addEventListener('change', e => { filtro = e.target.value; pinta(); });
+  el.querySelector('#q').addEventListener('input', e => { q = e.target.value; pinta(); });
+  pinta();
+}
+
+// ---------- Nuevo: elegir paciente ----------
+export async function nuevo(el) {
+  const pacs = (await all('pacientes')).sort((a, b) => nombreCompleto(a).localeCompare(nombreCompleto(b), 'es'));
+  el.innerHTML = `${volver('#/presupuestos', 'Presupuestos')}<h1>Nuevo presupuesto</h1>
+    <p class="sub">Elija al paciente. Si aún no está registrado, regístrelo primero.</p>
+    <a class="btn" href="#/paciente/nuevo">+ Registrar paciente nuevo</a>
+    <input type="search" id="q" class="search" placeholder="Buscar por nombre, folio o celular" autocomplete="off">
+    <ul class="list" id="lst"></ul>`;
+  const lst = el.querySelector('#lst');
+  const pinta = q => {
+    const t = norm(q);
+    const f = pacs.filter(p => !t || norm([nombreCompleto(p), p.folio, p.celular].join(' ')).includes(t));
+    lst.innerHTML = f.map(p => `<li><a href="#" data-p="${p.id}"><strong>${esc(nombreCompleto(p))}</strong><small>${esc(p.folio)} · ${esc(edad(p.fechaNac))}</small></a></li>`).join('')
+      || `<li class="empty">${pacs.length ? 'Sin coincidencias.' : 'Aún no hay pacientes registrados.'}</li>`;
+  };
+  el.querySelector('#q').addEventListener('input', e => pinta(e.target.value));
+  lst.addEventListener('click', e => { const a = e.target.closest('[data-p]'); if (a) { e.preventDefault(); crear(a.dataset.p); } });
+  pinta('');
+}
+
+// ---------- Lista de precios (#/precios) ----------
+export async function precios(el) {
+  const l = await listaPrecios();
+  const guardar = async () => { await setConfig('precios', l); };
+  const draw = () => {
+    el.innerHTML = `${volver('#/presupuestos', 'Presupuestos')}<h1>Lista de precios</h1>
+      <p class="sub">Sus precios de cada tratamiento. Al hacer un presupuesto puede agregarlos con un toque y ajustar el precio si hace falta. Deje en blanco los que no use.</p>
+      <section class="card"><div class="tbl-wrap"><table class="tabla pr-items"><thead><tr><th>Tratamiento</th><th>Precio</th><th></th></tr></thead><tbody>
+      ${l.map((x, n) => `<tr><td><input data-n="${n}" data-k="nombre" value="${esc(x.nombre)}"></td>
+        <td><input data-n="${n}" data-k="precio" type="number" inputmode="decimal" min="0" step="any" value="${esc(x.precio)}" class="w-num" placeholder="$"></td>
+        <td><button class="btn sm" data-del="${n}">✕</button></td></tr>`).join('') || '<tr><td colspan="3" class="empty">Lista vacía.</td></tr>'}
+      </tbody></table></div>
+      <div class="btn-row"><button class="btn" id="add">+ Tratamiento</button></div></section>`;
+    el.querySelectorAll('[data-n]').forEach(inp => inp.addEventListener('change', async () => {
+      const x = l[+inp.dataset.n]; x[inp.dataset.k] = inp.dataset.k === 'precio' ? (inp.value === '' ? '' : +inp.value) : inp.value.trim();
+      await guardar(); toast('Guardado');
+    }));
+    el.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', async () => {
+      if (!confirm(`¿Quitar "${l[+b.dataset.del].nombre}" de la lista?`)) return;
+      l.splice(+b.dataset.del, 1); await guardar(); draw();
+    }));
+    el.querySelector('#add').addEventListener('click', async () => {
+      l.push({ id: uid(), nombre: '', precio: '' }); await guardar(); draw();
+      el.querySelector(`[data-n="${l.length - 1}"][data-k="nombre"]`)?.focus();
+    });
+  };
+  draw();
 }
 
 export async function editar(el, pid, prid) {
   const p = await get('pacientes', pid), pr = await get('presupuestos', prid);
   if (!p || !pr) { el.innerHTML = '<p class="card">Presupuesto no encontrado.</p>'; return; }
   const guardar = async (msg) => { await put('presupuestos', pr); if (msg) toast(msg); };
+  const lp = await listaPrecios();
+  const precioDe = nombre => +(lp.find(x => norm(x.nombre) === norm(nombre))?.precio) || 0;
 
   const draw = () => {
     const c = calcular(pr);
@@ -55,7 +159,8 @@ export async function editar(el, pid, prid) {
           <td class="r">${dinero((+i.cantidad || 0) * (+i.precio || 0))}</td>
           <td><button class="btn sm" data-del="${n}">✕</button></td></tr>`).join('') || '<tr><td colspan="6" class="empty">Agregue conceptos.</td></tr>'}
         </tbody></table></div>
-        <div class="btn-row"><button class="btn" id="add">+ Concepto</button><button class="btn" id="plan">Importar del plan de tratamiento</button></div>
+        <label class="field"><span>Agregar de la lista de precios</span><select id="lp"><option value="">Elegir tratamiento…</option>${lp.filter(x => x.nombre).map((x, n) => `<option value="${n}">${esc(x.nombre)}${x.precio !== '' ? ' · ' + dinero(x.precio) : ''}</option>`).join('')}</select></label>
+        <div class="btn-row"><button class="btn" id="add">+ Concepto libre</button><button class="btn" id="plan">Importar del plan de tratamiento</button><a class="btn" href="#/precios">Editar lista de precios</a></div>
       </section>
       <section class="card grid">
         <label class="field"><span>Descuento</span><span class="inline"><input type="number" id="desc" inputmode="decimal" min="0" step="any" value="${esc(pr.descuento)}">
@@ -94,10 +199,14 @@ export async function editar(el, pid, prid) {
     }));
     el.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', async () => { pr.items.splice(+b.dataset.del, 1); await guardar(); draw(); }));
     $('#add').addEventListener('click', async () => { pr.items.push({ concepto: '', od: '', cantidad: 1, precio: 0 }); await guardar(); draw(); el.querySelector(`[data-i="${pr.items.length - 1}"][data-k="concepto"]`)?.focus(); });
+    $('#lp').addEventListener('change', async e => {
+      const x = lp.filter(y => y.nombre)[+e.target.value]; if (!x) return;
+      pr.items.push({ concepto: x.nombre, od: '', cantidad: 1, precio: +x.precio || 0 }); await guardar(); draw();
+    });
     $('#plan').addEventListener('click', async () => {
       const plan = (await byIndex('odontograma', 'pacienteId', pid)).filter(e => e.modo === 'tratamiento' && !e.anulado && e.estado !== 'realizado');
       if (!plan.length) return toast('No hay tratamientos pendientes en el odontograma', 'err');
-      plan.forEach(e => pr.items.push({ concepto: NOMBRES[e.codigo] || e.codigo, od: e.od === 'GEN' ? '' : e.od + (e.caras?.length ? ' ' + e.caras.join('') : ''), cantidad: 1, precio: +e.costo || 0 }));
+      plan.forEach(e => pr.items.push({ concepto: NOMBRES[e.codigo] || e.codigo, od: e.od === 'GEN' ? '' : e.od + (e.caras?.length ? ' ' + e.caras.join('') : ''), cantidad: 1, precio: +e.costo || precioDe(NOMBRES[e.codigo]) }));
       await guardar(`${plan.length} concepto(s) importados; ajuste los precios`); draw();
     });
     const campo = (sel, key, num) => $(sel).addEventListener('change', async e => { pr[key] = num ? (+e.target.value || 0) : e.target.value; await guardar(); draw(); });

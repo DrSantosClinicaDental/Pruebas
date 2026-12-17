@@ -1,7 +1,7 @@
 # CONTEXTO — App "Expediente Dr. Santos Clínica Dental" (PWA)
 
 Adjunte este archivo y el .zip de la app al iniciar una conversación nueva.
-Estado al 16 de diciembre de 2026 · versión publicada **v1.6.0** (commit 20b3611).
+Estado al 16 de diciembre de 2026 · versión publicada **v1.7.0**.
 
 ## Para Claude: cómo trabajar con este usuario
 - Usuario: C.D. Sebastián Roberto Santos Sánchez, Cirujano Dentista (UACJ), cédula 15499482. Clínica "Dr. Santos Clínica Dental", Av. Plutarco Elías Calles #315, Col. Colegio, C.P. 32340, Cd. Juárez, Chih. Trabaja solo. Sitio público para pacientes: clinicadentaldrsantos.com (no tiene relación con la app).
@@ -41,6 +41,7 @@ js/views/  inicio, pacientes, historia, notas, odontograma, estudios, receta, va
 - Pacientes (folio DS-0001), historia clínica general + 7 especialidades (versionada), alertas clínicas, notas de evolución inmutables, odontograma FDI con plan y costos, estudios (fotos/PDF con visor), presupuestos con anticipos y abonos (sin IVA), respaldo.
 - Documentos imprimibles: HC en blanco (2 hojas), 11 consentimientos (2 testigos), alta voluntaria, aviso de privacidad, protocolos de esterilización y clínicos, bitácoras, letreros con diseño (lavado de manos, RPBI, rayos X, privacidad).
 - Vademécum interactivo por situación clínica, con recomendado, alternativas según el paciente (dolor intenso, otro AINE, metamizol, clonixinato, tramadol como último recurso, hipertensión, alergias, embarazo, niño), contraindicaciones, marcas y fuentes.
+- Presupuestos (#/presupuestos, mosaico en Inicio): resumen (por cobrar, cobrado este mes, vigentes sin aceptar), lista de todos los pacientes con filtros por estado y buscador, nuevo presupuesto eligiendo paciente, lista de precios editable (#/precios, guardada en config 'precios'; al inicio trae los tratamientos del odontograma sin precio). En el editor: agregar de la lista de precios; al importar del plan, si el tratamiento no tiene costo usa el de la lista.
 - Recetas (#/recetas): elegir México o USA; datos del paciente; medicamentos desde el vademécum, por situación o con la calculadora pediátrica; indicaciones al paciente editables. Hoja carta completa con logo B/N, sello y firma al pie. México: genérico + marca de ejemplo + leyenda de genérico intercambiable; controlados de Fracción III (tramadol, benzodiacepinas) en hoja aparte; estupefacientes bloqueados; "Fin de la prescripción" con número en letra y espacio en blanco cancelado; hoja para el paciente con medicamentos e indicaciones. USA: bilingüe, solo no controlados y vendidos en EE. UU., domicilio del paciente y teléfono del consultorio obligatorios.
 
 ## Normas y datos ya verificados (no volver a investigar salvo duda)
