@@ -6,6 +6,7 @@ import { OutlineEffect } from 'three/addons/effects/OutlineEffect.js';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const PC = window.polygonClipping;
 const W = 1080, H = 1920;
@@ -281,6 +282,105 @@ const ESCENAS = {
   },
 };
 
+
+// ---------- Alineadores y attachments: arcada inferior de 35 a 45 (vista 3/4) ----------
+// Anchos mesiodistales aproximados (mm): incisivo central 5.4, lateral 6.0, canino 7.0, premolares 7.0-7.2.
+const DIENTES_INF = [
+  { tipo: 'inc', w: 5.4, h: 8.0, d: 5.8 }, { tipo: 'inc', w: 6.0, h: 8.5, d: 6.2 }, { tipo: 'can', w: 7.0, h: 10.0, d: 7.4 },
+  { tipo: 'pm', w: 7.0, h: 8.0, d: 7.6 }, { tipo: 'pm', w: 7.2, h: 7.6, d: 8.0 }, { tipo: 'mol', w: 11.0, h: 7.4, d: 10.2 }];
+function coronaGeo({ tipo, w, h, d }, extra = 0) {
+  const g = new THREE.SphereGeometry(1, 44, 30), pa = g.attributes.position;
+  for (let i = 0; i < pa.count; i++) {
+    const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i);
+    const u = (Math.sign(y) * Math.pow(Math.abs(y), 0.55) + 1) / 2; // 0 cervical, 1 incisal/oclusal
+    const xs = Math.sign(x) * Math.pow(Math.abs(x), 0.7), zs = Math.sign(z) * Math.pow(Math.abs(z), 0.75);
+    let hw, hd, zc = 0, Y = -2.5 + u * (h + 2.5);
+    if (tipo === 'inc') { hw = w / 2 * lerp(0.7, 1, ss(0, 0.7, u)); hd = d / 2 * lerp(1, 0.28, Math.pow(u, 1.2)); zc = -0.6 * u; Y -= 0.3 * Math.pow(Math.abs(xs), 6) * ss(0.85, 1, u); }
+    else if (tipo === 'can') { hw = w / 2 * lerp(0.7, 1, ss(0, 0.55, u)) * lerp(1, 0.55, ss(0.75, 1, u)); hd = d / 2 * lerp(1, 0.45, Math.pow(u, 1.3)); zc = -0.5 * u; Y -= 2.2 * Math.abs(xs) * ss(0.72, 1, u); }
+    else if (tipo === 'pm') { hw = w / 2 * lerp(0.74, 1, ss(0, 0.5, u)); hd = d / 2 * lerp(0.92, 0.82, u); Y -= (1.6 * Math.abs(xs) + 1.4 * (1 - zs) / 2) * ss(0.7, 1, u); } // cúspide vestibular más alta
+    else { hw = w / 2 * lerp(0.8, 1, ss(0, 0.5, u)); hd = d / 2 * lerp(0.9, 0.85, u); // primer molar inferior: 3 cúspides vestibulares y 2 linguales
+      const vest = 0.5 - 0.5 * Math.cos(3 * Math.PI * xs), ling = 0.5 - 0.5 * Math.cos(2 * Math.PI * xs), b = (zs + 1) / 2;
+      Y -= (1.1 * lerp(ling, vest, b) + 0.9 * Math.pow(Math.abs(xs), 3) + 1.2 * (1 - Math.abs(zs))) * ss(0.7, 1, u); }
+    const n = new THREE.Vector3(xs * hw, 0, zs * hd);
+    pa.setXYZ(i, xs * (hw + extra), Y + (u > 0.97 ? extra : extra * (2 * u - 1) * 0.6), zc + zs * (hd + extra));
+  }
+  g.computeVertexNormals(); return g;
+}
+const archCurve = (() => { // curva de la arcada (frente en z = 0, hacia atrás z negativa)
+  const A = 19, B = 15, pts = []; let s = 0, prev = null;
+  for (let th = 0; th <= 1.6; th += 0.002) { const p = [A * Math.sin(th), -B * (1 - Math.cos(th))]; if (prev) s += Math.hypot(p[0] - prev[0], p[1] - prev[1]); pts.push({ s, x: p[0], z: p[1], th }); prev = p; }
+  return pts;
+})();
+function enArco(s) { // posición y orientación en la arcada a una distancia s de la línea media (s < 0: lado izquierdo de la imagen)
+  const a = Math.abs(s); let q = archCurve.find(p => p.s >= a) || archCurve[archCurve.length - 1];
+  const tx = 19 * Math.cos(q.th), tz = -15 * Math.sin(q.th), l = Math.hypot(tx, tz);
+  const ang = Math.atan2(15 * Math.sin(q.th) / l, 19 * Math.cos(q.th) / l); // giro de la normal labial hacia afuera
+  return { x: Math.sign(s || 1) * q.x, z: q.z, rot: Math.sign(s || 1) * ang };
+}
+// Mal posición inicial (rotación en grados, desplazamiento labial/lingual en mm, extrusión en mm) por posición: ±1 centrales ... ±5 segundos premolares
+const MAL = { 6: [0, 0, 0], '-6': [0, 0, 0], 1: [12, 0.8, 0], '-1': [-8, -0.5, 0], 2: [-26, -1.5, 0], '-2': [16, 0.4, 0], 3: [9, 0.3, 0.7], '-3': [-11, 0, 0], 4: [12, 0, 0], '-4': [-9, 0, 0], 5: [5, 0, 0], '-5': [-6, 0, 0] };
+const CON_ATTACH = { 2: 'rot', 3: 'v', '-3': 'v', 4: 'h', '-4': 'h', 5: 'h', '-5': 'h' };
+const ALI = { piezas: [], encia: null, listo: false };
+const matEsm = new THREE.MeshToonMaterial({ color: '#FBFBF6', gradientMap: grad });
+const matAtt = new THREE.MeshToonMaterial({ color: '#F1E4C6', gradientMap: grad });
+const matAli = new THREE.MeshToonMaterial({ color: '#BFE4FA', gradientMap: grad, transparent: true, opacity: 0.38, depthWrite: false });
+const matEnc = new THREE.MeshToonMaterial({ color: C.encia, gradientMap: grad });
+function crearArcada() {
+  if (ALI.listo) return; ALI.listo = true;
+  const raiz = new THREE.Group(); ALI.raiz = raiz;
+  let s = 0;
+  for (let k = 1; k <= 6; k++) { const t = DIENTES_INF[k - 1]; const centro = s + t.w / 2; s += t.w + 0.05;
+    for (const lado of [1, -1]) {
+      const idx = k * lado, pos = enArco(lado * centro);
+      const g = new THREE.Group(), cuerpo = new THREE.Group(); g.add(cuerpo);
+      cuerpo.add(new THREE.Mesh(coronaGeo(t), matEsm));
+      let att = null;
+      if (CON_ATTACH[idx]) { const tipo = CON_ATTACH[idx], u = 0.5;
+        const [aw, ah] = tipo === 'v' ? [1.9, 3.2] : tipo === 'h' ? [3.2, 1.9] : [2.6, 2.0];
+        const hd = t.d / 2 * (t.tipo === 'inc' ? lerp(1, 0.28, Math.pow(u, 1.2)) : t.tipo === 'can' ? lerp(1, 0.45, Math.pow(u, 1.3)) : lerp(0.92, 0.82, u)) + (t.tipo === 'pm' ? 0 : -0.5 * u);
+        att = new THREE.Mesh(new RoundedBoxGeometry(aw, ah, 1.6, 3, 0.35), matAtt); att.position.set(0, -2.5 + u * (t.h + 2.5), hd + 0.05);
+        if (tipo === 'rot') att.rotation.z = 0.35;
+        cuerpo.add(att);
+      }
+      const shell = new THREE.Group(); shell.add(new THREE.Mesh(coronaGeo(t, 0.45), matAli));
+      if (att) { const sa = new THREE.Mesh(new RoundedBoxGeometry(att.geometry.parameters.width + 0.9, att.geometry.parameters.height + 0.9, 2.5, 3, 0.6), matAli); sa.position.copy(att.position); sa.rotation.copy(att.rotation); shell.add(sa); }
+      cuerpo.add(shell);
+      g.position.set(pos.x, 0, pos.z); g.rotation.y = pos.rot;
+      raiz.add(g); ALI.piezas.push({ idx, g, cuerpo, att, shell, mal: MAL[idx] });
+    }
+  }
+  // encía: cinta a lo largo de la arcada, con papilas entre los dientes
+  const inter = [0]; { let a = 0; for (const t of DIENTES_INF) { a += t.w + 0.05; inter.push(a, -a); } }
+  const S = s + 4, NS = 260, perfil = [[-8.2, -9], [-8.0, -3.5], [-7.0, -1.0], [-5.2, 0.0], [-3.4, 0.3], [-1.5, 0.45], [0, 0.5], [1.5, 0.45], [3.4, 0.3], [5.2, -0.3], [6.4, -2.5], [6.7, -9]];
+  const P = [], idx = [];
+  for (let i = 0; i <= NS; i++) { const sv = -S + 2 * S * i / NS, a = enArco(sv); const nx = Math.sin(a.rot), nz = Math.cos(a.rot);
+    const pap = Math.max(...inter.map(p => Math.exp(-(((Math.abs(sv) - Math.abs(p)) / 1.0) ** 2)))) * (Math.abs(sv) < s ? 1 : 0.4);
+    for (const [n, y] of perfil) { const yy = y + (y > -0.5 && Math.abs(n) < 4 ? 1.1 * pap - 0.2 : 0); P.push(a.x + nx * n, yy, a.z + nz * n); } }
+  const m = perfil.length; for (let i = 0; i < NS; i++) for (let j = 0; j < m - 1; j++) { const a = i * m + j, b = a + m; idx.push(a, b, a + 1, a + 1, b, b + 1); }
+  const ge = new THREE.BufferGeometry(); ge.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); ge.setIndex(idx); ge.computeVertexNormals();
+  ALI.encia = new THREE.Mesh(ge, new THREE.MeshToonMaterial({ color: C.encia, gradientMap: grad, side: THREE.DoubleSide }));
+  raiz.add(ALI.encia);
+}
+ESCENAS.alineadores = {
+  dur: 21, custom: true,
+  etiquetas: [['Apiñamiento', 0.5, 2.6], ['Attachments', 2.9, 6.0], ['Alineador', 6.3, 8.8], ['Movimiento gradual', 9.2, 15.2], ['Resultado', 17.6, 20.8]],
+  camara: t => ({ az: lerp(8, -4, ss(0, 15, t)) + 10 * ss(16.5, 20.5, t), el: lerp(57, 52, ss(0, 15, t)), d: 166, ty: 0, tz: -11 }),
+  aplicar(t) {
+    crearArcada();
+    const pasos = 4, k0 = 9.2, k1 = 15.0, f = Math.min(1, Math.max(0, (t - k0) / (k1 - k0))) * pasos;
+    const prog = Math.min(pasos, Math.floor(f) + ss(0.15, 0.85, f - Math.floor(f))) / pasos; // avanza por etapas: un alineador a la vez
+    const baja = 1 - easeOut(ss(6.3, 8.0, t)), sube = ss(15.4, 16.6, t);
+    matAli.opacity = 0.38 * ss(6.3, 7.3, t) * (1 - ss(15.6, 16.6, t));
+    ALI.piezas.forEach((p, n) => {
+      const [rot, lab, ext] = p.mal, k = 1 - prog;
+      p.cuerpo.rotation.y = rot * k * Math.PI / 180; p.cuerpo.position.set(0, ext * k, lab * k);
+      if (p.att) { const ti = 3.0 + 0.35 * (CON_ATTACH[p.idx] === 'rot' ? 0 : n % 6); const e = ss(ti, ti + 0.5, t) * (1 - ss(16.8, 17.6, t)); p.att.scale.setScalar(Math.max(0.001, e)); p.att.visible = e > 0.01; }
+      p.shell.visible = t > 6.2 && t < 16.7; p.shell.position.y = 6 * baja + 6 * sube;
+    });
+    return ALI.raiz;
+  },
+};
+
 // ---------- cuadro ----------
 let actual = null, objetos = [];
 const out = document.getElementById('o'), ctx = out.getContext('2d');
@@ -298,6 +398,15 @@ function etiqueta(texto, a) {
 window.cargar = nombre => { actual = ESCENAS[nombre]; return actual.dur; };
 window.cuadro = t => {
   objetos.forEach(liberar); objetos = [];
+  if (actual.custom) {
+    Object.values(inst).forEach(m => (m.visible = false));
+    const raiz = actual.aplicar(t); if (!raiz.parent) scene.add(raiz);
+    const cam = actual.camara(t), az = cam.az * Math.PI / 180, el = cam.el * Math.PI / 180;
+    camera.position.set(cam.d * Math.sin(az) * Math.cos(el), cam.ty + cam.d * Math.sin(el), cam.tz + cam.d * Math.cos(az) * Math.cos(el)); camera.lookAt(0, cam.ty, cam.tz);
+    effect.render(scene, camera); fondo(); ctx.drawImage(renderer.domElement, 0, 0);
+    for (const [txt, a, b] of actual.etiquetas) etiqueta(txt, Math.min(ss(a, a + 0.4, t), 1 - ss(b - 0.4, b, t)));
+    return out.toDataURL('image/jpeg', 0.92);
+  }
   const e = actual.estado(t), L = e.L || Math.PI;
   // el diente se cierra al final; la encía y el hueso siempre quedan en corte
   const diente = construir(e.regiones.filter(r => !r.tejido), L), tejido = construir(e.regiones.filter(r => r.tejido), Math.PI);

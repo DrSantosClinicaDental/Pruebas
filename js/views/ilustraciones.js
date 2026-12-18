@@ -4,6 +4,7 @@ import { esc } from '../ui.js';
 export const VIDEOS = [
   { id: 'endodoncia', titulo: 'Endodoncia', desc: 'Caries profunda, acceso, limpieza y conformación del conducto, obturación con gutapercha y restauración.' },
   { id: 'corona', titulo: 'Preparación y corona', desc: 'Diente debilitado por una restauración grande, preparación (reducción oclusal y axial con margen en chaflán) y colocación de la corona.' },
+  { id: 'alineadores', titulo: 'Alineadores y attachments', desc: 'Arcada inferior con apiñamiento, colocación de attachments de resina, alineador transparente, movimiento por etapas y retiro de attachments al terminar.' },
   { id: 'poste', titulo: 'Poste y corona', desc: 'Diente con tratamiento de conductos y poca estructura: espacio para poste dejando gutapercha apical, poste, reconstrucción, preparación con férula y corona.' },
 ];
 
