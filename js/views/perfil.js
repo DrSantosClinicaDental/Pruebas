@@ -1,5 +1,5 @@
 import { getConfig, setConfig } from '../db.js';
-import { toast, hashPin, AYUDA_IMPRESORA, logoSrc } from '../ui.js';
+import { toast, hashPin, AYUDA_IMPRESORA, logoSrc, LOGO_DEFAULT } from '../ui.js';
 import { renderSecciones, leerSecciones } from '../forms.js';
 import { PERFIL_SCHEMA, PERFIL_DEFAULT } from '../schemas.js';
 
@@ -13,7 +13,7 @@ export async function render(el) {
         <div class="logo-row">${logoSrc(perfil) ? `<img src="${logoSrc(perfil)}" class="logo-prev" alt="">` : '<span class="hint">Sin logo</span>'}
           <input type="file" id="logo" accept="image/*">
           ${perfil.logo !== 'none' ? '<button type="button" class="btn" id="quitarLogo">Quitar logo</button>' : ''}
-          ${perfil.logo ? '<button type="button" class="btn" id="logoClinica">Usar logo de la clínica</button>' : ''}</div>
+          ${perfil.logo && LOGO_DEFAULT ? '<button type="button" class="btn" id="logoClinica">Usar logo de la clínica</button>' : ''}</div>
       </fieldset>
       <div class="actions sticky"><button class="btn primary" type="submit">Guardar perfil</button></div>
     </form>
@@ -22,7 +22,7 @@ export async function render(el) {
       <p class="sub">${tienePin ? 'El PIN está activo. La app lo pide al abrirse y tras 5 minutos en segundo plano.' : 'Recomendado: protege los expedientes si alguien más usa el teléfono.'}</p>
       <div class="btn-row"><input type="password" id="pin" inputmode="numeric" maxlength="6" placeholder="4 a 6 dígitos" class="pin-in">
         <button class="btn" id="setPin">${tienePin ? 'Cambiar PIN' : 'Activar PIN'}</button>
-        ${tienePin ? '<button class="btn" id="delPin">Quitar PIN</button>' : ''}</div>
+</div>
     </section>
     <section class="card"><h2>Impresora</h2>${AYUDA_IMPRESORA.replace('<details class="ayuda-print no-print">', '<details class="ayuda-print" open>')}</section>`;
 

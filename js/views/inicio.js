@@ -1,3 +1,4 @@
+import { cambiarUsuario } from '../usuarios.js';
 import { all, getConfig } from '../db.js';
 import { esc } from '../ui.js';
 import { PERFIL_DEFAULT } from '../schemas.js';
@@ -10,9 +11,10 @@ export async function render(el) {
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1); // el iPad se presenta como Mac
 
+  setTimeout(() => el.querySelector('#cambiarUsuario')?.addEventListener('click', cambiarUsuario));
   el.innerHTML = `
-    <h1>${esc(perfil.clinica)}</h1>
-    <p class="sub">${esc(perfil.odontologo)} · Céd. ${esc(perfil.cedula)}</p>
+    <h1>${esc(perfil.clinica || perfil.odontologo)}</h1>
+    <p class="sub">${perfil.clinica ? esc(perfil.odontologo) + ' · ' : ''}Céd. ${esc(perfil.cedula)} · <button class="linkbtn" id="cambiarUsuario">Cambiar de usuario</button></p>
     ${n && (dias === null || dias >= 7) ? `<a class="alert warn" href="#/respaldo">${dias === null ? 'Aún no ha hecho ningún respaldo.' : `Último respaldo hace ${dias} días.`} Toque aquí para respaldar.</a>` : ''}
     ${!standalone ? `<section class="card install">
       <h2>Instalar en este dispositivo</h2>

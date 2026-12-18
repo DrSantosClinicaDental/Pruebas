@@ -1,3 +1,4 @@
+import { usuarioActivo } from './usuarios.js';
 import { getConfig } from './db.js';
 import { PERFIL_DEFAULT } from './schemas.js';
 
@@ -46,8 +47,9 @@ export function edadAnios(fechaNac) {
 export const nombreCompleto = p => [p?.nombre, p?.apellido1, p?.apellido2].filter(Boolean).join(' ');
 
 // Encabezado para todos los documentos impresos (datos del perfil profesional).
-export const LOGO_DEFAULT = 'assets/logo-drsantos-negro.png';
+export const LOGO_DEFAULT = usuarioActivo()?.logo ?? 'assets/logo-drsantos-negro.png'; // solo el usuario que tiene logo propio
 export const logoSrc = p => (p.logo === 'none' ? '' : p.logo || LOGO_DEFAULT);
+export const nombreClinica = p => p.clinica || p.odontologo; // quien no tiene nombre de establecimiento usa su nombre
 
 export async function encabezado(titulo) {
   const p = { ...PERFIL_DEFAULT, ...(await getConfig('perfil', {})) };
@@ -55,8 +57,8 @@ export async function encabezado(titulo) {
   return `<header class="doc-head${logo ? ' con-logo' : ''}">
     ${logo ? `<img src="${logo}" alt="" class="doc-logo">` : ''}
     <div class="doc-head-txt">
-      ${logo ? '' : `<strong class="doc-clinica">${esc(p.clinica)}</strong>`}
-      <div><b>${esc(p.odontologo)}</b> · ${esc(p.titulo)}</div>
+      ${logo ? '' : `<strong class="doc-clinica">${esc(nombreClinica(p))}</strong>`}
+      <div>${logo || p.clinica ? `<b>${esc(p.odontologo)}</b> · ` : ''}${esc(p.titulo)}</div>
       <div>${esc(p.institucion)} · Cédula profesional ${esc(p.cedula)}${p.cedulaEsp ? ` · Cédula de especialidad ${esc(p.cedulaEsp)}` : ''}</div>
       <div>${esc(p.domicilio)}${p.telefono ? ' · Tel. ' + esc(p.telefono) : ''}</div>
     </div>

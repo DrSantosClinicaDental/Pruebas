@@ -1,5 +1,6 @@
-import { openDB, getConfig } from './db.js';
+import { openDB, getConfig, setConfig } from './db.js';
 import { esc, hashPin } from './ui.js';
+import { USUARIOS, usuarioActivo, entrarComo, cambiarUsuario } from './usuarios.js';
 import * as inicio from './views/inicio.js';
 import * as pacientes from './views/pacientes.js';
 import * as historia from './views/historia.js';
@@ -55,6 +56,7 @@ const rutas = [
 const app = document.getElementById('app');
 
 async function navegar() {
+  if (!usuarioActivo()) return selector();
   if (await bloqueado()) return;
   const h = location.hash || '#/';
   for (const [re, fn] of rutas) {
@@ -70,20 +72,39 @@ async function navegar() {
   app.innerHTML = '<p class="card">Página no encontrada. <a href="#/">Ir al inicio</a></p>';
 }
 
-// ---------- Bloqueo con PIN ----------
+// ---------- Elegir usuario ----------
+function selector() {
+  document.body.classList.add('locked');
+  app.innerHTML = `<div class="lock selector"><h1>¿Quién entra?</h1>
+    <div class="usuarios">${USUARIOS.map(u => `<button class="usuario" data-u="${u.id}">
+      ${u.logo ? `<img src="${u.logo}" alt="">` : `<span class="iniciales">${esc(u.nombre.replace(/^(Dra?\.|C\.D\.)\s*/, '').split(' ').slice(0, 2).map(x => x[0]).join(''))}</span>`}
+      <b>${esc(u.nombre)}</b></button>`).join('')}</div>
+    <label class="chk"><input type="checkbox" id="recordar"> Entrar siempre con este usuario en este dispositivo</label>
+    <p class="hint">Cada usuario tiene sus propios expedientes y su propio PIN.</p></div>`;
+  app.querySelectorAll('[data-u]').forEach(b => b.addEventListener('click', () => entrarComo(b.dataset.u, app.querySelector('#recordar').checked)));
+}
+
+// ---------- Bloqueo con PIN (obligatorio: se crea la primera vez) ----------
 const MINUTOS_BLOQUEO = 5;
 async function bloqueado() {
-  const pinHash = await getConfig('pinHash');
-  if (!pinHash || sessionStorage.getItem('desbloqueado') === '1') return false;
+  if (sessionStorage.getItem('desbloqueado') === '1') return false;
+  const pinHash = await getConfig('pinHash'), u = usuarioActivo();
   document.body.classList.add('locked');
-  app.innerHTML = `<form class="lock" id="lock"><h1>Expediente protegido</h1>
-    <input type="password" inputmode="numeric" maxlength="6" id="pinIn" placeholder="PIN" autofocus>
-    <button class="btn primary">Entrar</button><p class="err" id="pinErr"></p></form>`;
+  const entrar = () => { sessionStorage.setItem('desbloqueado', '1'); document.body.classList.remove('locked'); navegar(); };
+  app.innerHTML = `<form class="lock" id="lock"><h1>${esc(u.nombre)}</h1>
+    ${pinHash ? '<p class="sub">Escriba su PIN</p>' : '<p class="sub">Cree un PIN de 4 a 6 dígitos para proteger sus expedientes. Se pedirá cada vez que abra la app.</p>'}
+    <input type="password" inputmode="numeric" maxlength="6" id="pinIn" placeholder="PIN" autofocus autocomplete="off">
+    ${pinHash ? '' : '<input type="password" inputmode="numeric" maxlength="6" id="pinIn2" placeholder="Repita el PIN" autocomplete="off">'}
+    <button class="btn primary">${pinHash ? 'Entrar' : 'Guardar PIN y entrar'}</button><p class="err" id="pinErr"></p>
+    ${USUARIOS.length > 1 ? '<button type="button" class="linkbtn" id="otroUsuario">Cambiar de usuario</button>' : ''}</form>`;
+  app.querySelector('#otroUsuario')?.addEventListener('click', cambiarUsuario);
   app.querySelector('#lock').addEventListener('submit', async e => {
     e.preventDefault();
-    if (await hashPin(app.querySelector('#pinIn').value) === pinHash) {
-      sessionStorage.setItem('desbloqueado', '1'); document.body.classList.remove('locked'); navegar();
-    } else app.querySelector('#pinErr').textContent = 'PIN incorrecto';
+    const v = app.querySelector('#pinIn').value, err = app.querySelector('#pinErr');
+    if (pinHash) return (await hashPin(v)) === pinHash ? entrar() : (err.textContent = 'PIN incorrecto');
+    if (!/^\d{4,6}$/.test(v)) return (err.textContent = 'El PIN debe tener de 4 a 6 dígitos');
+    if (v !== app.querySelector('#pinIn2').value) return (err.textContent = 'Los PIN no coinciden');
+    await setConfig('pinHash', await hashPin(v)); entrar();
   });
   return true;
 }
@@ -106,4 +127,4 @@ if ('serviceWorker' in navigator) {
 navigator.storage?.persist?.(); // pide que el navegador no borre los datos por falta de espacio
 
 window.addEventListener('hashchange', navegar);
-openDB().then(navegar);
+if (usuarioActivo()) openDB().then(navegar); else selector();

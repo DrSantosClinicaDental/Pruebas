@@ -333,7 +333,7 @@ export async function ver(el, a, bId) {
   const ctrl = us ? [] : items.filter(it => it.control === 'III' || FRACCION_III.test(it.med));
   const normales = items.filter(it => !ctrl.includes(it));
   const cabeza = (mini = false) => `<header class="rx-h${mini ? ' mini' : ''}">
-      ${logo ? `<img src="${logo}" class="rx-logo" alt="">` : `<b class="rx-clin">${esc(p.clinica)}</b>`}
+      ${logo ? `<img src="${logo}" class="rx-logo" alt="">` : p.clinica ? `<b class="rx-clin">${esc(p.clinica)}</b>` : ''}
       <div class="rx-dr"><b>${esc(p.odontologo)}</b><br>${us ? 'Cirujano Dentista · Dental Surgeon (Mexico)' : 'Cirujano Dentista'}${p.especialidad ? ` · ${esc(p.especialidad)}` : ''}<br>
       ${us ? 'Mexican professional license (Cédula Profesional)' : 'Cédula profesional'} ${esc(p.cedula)}${p.cedulaEsp ? ` · ${us ? 'Specialty' : 'Especialidad'} ${esc(p.cedulaEsp)}` : ''}<br>${esc(p.institucion)}</div></header>
       <div class="rx-dom">${esc(us ? p.domicilio.replace(/\.\s*$/, '') + ', México' : p.domicilio)}${p.telefono ? ` · Tel. ${us && !/^\+/.test(p.telefono) ? '+52 ' : ''}${esc(p.telefono)}` : ''}${p.correo ? ` · ${esc(p.correo)}` : ''}</div>`;

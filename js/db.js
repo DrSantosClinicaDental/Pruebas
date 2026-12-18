@@ -1,6 +1,7 @@
 // Almacenamiento local en el teléfono (IndexedDB). Todos los almacenes se crean
 // desde ahora para no tener que migrar la base en sesiones futuras.
-const DB_NAME = 'expediente-dental';
+import { usuarioActivo } from './usuarios.js';
+const DB_NAME = usuarioActivo()?.db || 'expediente-dental'; // una base por usuario
 const DB_VERSION = 2;
 export const STORES = {
   config: { keyPath: 'key' },
@@ -64,7 +65,7 @@ export async function setConfig(key, value) { await put('config', { key, value }
 export async function siguienteFolio() {
   const n = (await getConfig('folioSeq', 0)) + 1;
   await setConfig('folioSeq', n);
-  return 'DS-' + String(n).padStart(4, '0');
+  return (usuarioActivo()?.folio || 'DS') + '-' + String(n).padStart(4, '0');
 }
 
 // Guarda tal cual, sin cambiar la fecha de modificación (lo usa la sincronización).
@@ -88,11 +89,12 @@ export async function deserializar(v) {
 export async function exportarTodo() {
   const data = {};
   for (const name of Object.keys(STORES)) data[name] = await serializar(await all(name));
-  return { app: 'expediente-dental', formato: 1, exportado: new Date().toISOString(), data };
+  return { app: 'expediente-dental', formato: 1, usuario: usuarioActivo()?.id || 'santos', exportado: new Date().toISOString(), data };
 }
 
 export async function importarTodo(json) {
   if (json?.app !== 'expediente-dental') throw new Error('El archivo no es un respaldo de esta app.');
+  if ((json.usuario || 'santos') !== (usuarioActivo()?.id || 'santos')) throw new Error('Este respaldo es de otro usuario. Entre con ese usuario para restaurarlo.');
   const db = await openDB();
   for (const name of Object.keys(STORES)) {
     const filas = await deserializar(json.data[name] || []);

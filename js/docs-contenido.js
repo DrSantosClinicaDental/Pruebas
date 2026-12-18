@@ -310,7 +310,7 @@ export const CLINICOS = {
 export const AVISO_PRIVACIDAD = (p) => ({
   titulo: 'Aviso de privacidad integral',
   secciones: [
-    ['Responsable', `${p.odontologo}, con domicilio en ${p.domicilio}, es responsable del tratamiento de sus datos personales${p.correo ? ` y puede ser contactado en ${p.correo}` : ''}${p.telefono ? ` o al teléfono ${p.telefono}` : ''}.`],
+    ['Responsable', `${p.odontologo}, con domicilio en ${p.domicilio}, es responsable del tratamiento de sus datos personales${p.correo ? ` y se le puede contactar en ${p.correo}` : ''}${p.telefono ? ` o al teléfono ${p.telefono}` : ''}.`],
     ['Datos que recabamos', 'Identificación y contacto: nombre, fecha de nacimiento, sexo, CURP, domicilio, teléfono, correo y contacto de emergencia; datos del padre, madre o tutor en caso de menores. Datos personales SENSIBLES: estado de salud presente y pasado, antecedentes heredofamiliares, alergias, medicamentos, hábitos, radiografías, fotografías clínicas y demás información del expediente clínico.'],
     ['Finalidades necesarias', 'Brindar atención odontológica; integrar y conservar su expediente clínico conforme a la normatividad sanitaria; emitir recetas, presupuestos y comprobantes; programar y confirmar citas; dar seguimiento a su tratamiento; y cumplir requerimientos de autoridades sanitarias o judiciales.'],
     ['Finalidades adicionales', 'Enviarle recordatorios de revisiones preventivas e información sobre servicios del consultorio. Si no desea estas finalidades, márquelo aquí: ☐ No acepto las finalidades adicionales.'],

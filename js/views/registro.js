@@ -132,7 +132,7 @@ export async function llenar(el) {
   const quien = () => d.informante && d.informante !== 'El propio paciente';
 
   const PASOS = [
-    { t: 'Bienvenida', html: () => `<h1>${LANG === 'en' ? 'Welcome to' : 'Bienvenido(a) a'} ${esc(perfil.clinica)}</h1>
+    { t: 'Bienvenida', html: () => `<h1>${perfil.clinica ? `${LANG === 'en' ? 'Welcome to' : 'Bienvenido(a) a'} ${esc(perfil.clinica)}` : (LANG === 'en' ? 'Welcome' : 'Bienvenido(a)')}</h1>
         <p class="kt">${LANG === 'en' ? 'We will ask you a few simple questions before your appointment. It takes about 5 minutes. Tap the options that apply to you.' : 'Le haremos unas preguntas sencillas antes de su consulta. Toma unos 5 minutos. Toque las opciones que correspondan.'}</p>
         ${preg('¿Quién llena este formulario?')}${botones('informante', INFORMANTE)}
         ${quien() ? campo('informanteNombre', 'Su nombre completo', { req: true, auto: 'name' }) : ''}`,

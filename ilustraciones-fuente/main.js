@@ -287,21 +287,43 @@ const ESCENAS = {
 // Anchos mesiodistales aproximados (mm): incisivo central 5.4, lateral 6.0, canino 7.0, premolares 7.0-7.2.
 const DIENTES_INF = [
   { tipo: 'inc', w: 5.4, h: 8.0, d: 5.8 }, { tipo: 'inc', w: 6.0, h: 8.5, d: 6.2 }, { tipo: 'can', w: 7.0, h: 10.0, d: 7.4 },
-  { tipo: 'pm', w: 7.0, h: 8.0, d: 7.6 }, { tipo: 'pm', w: 7.2, h: 7.6, d: 8.0 }, { tipo: 'mol', w: 11.0, h: 7.4, d: 10.2 }];
-function coronaGeo({ tipo, w, h, d }, extra = 0) {
+  { tipo: 'pm', cus: 'pm4', w: 7.0, h: 8.0, d: 7.6 }, { tipo: 'pm', cus: 'pm5', w: 7.2, h: 7.6, d: 8.0 }, { tipo: 'mol', cus: 'mol', w: 11.0, h: 7.4, d: 10.2 }];
+// Premolares y molares: pared lateral + mesa oclusal con cúspides (función de altura), sin pliegues en la malla.
+const CUSPIDES = { // [x/hw, z/hd, altura mm, radio relativo]; +z = vestibular
+  pm4: [[0, 0.3, 2.0, 0.45], [0, -0.55, 0.7, 0.3]],                       // 1er premolar inf.: cúspide vestibular grande, lingual pequeña
+  pm5: [[0, 0.3, 1.7, 0.42], [-0.35, -0.5, 0.9, 0.28], [0.35, -0.5, 0.8, 0.28]], // 2º premolar inf.: vestibular y dos linguales
+  mol: [[-0.6, 0.5, 1.2, 0.27], [0.05, 0.55, 1.15, 0.27], [0.68, 0.35, 0.8, 0.22], [-0.45, -0.52, 1.5, 0.28], [0.4, -0.52, 1.45, 0.28]], // 3 vestibulares, 2 linguales (más altas)
+};
+function coronaPost({ tipo, w, h, d, cus }, extra) {
+  const NA = 72, NW = 22, NC = 14, hw = u => w / 2 * lerp(0.76, 1, ss(0, 0.55, u)) * lerp(1, 0.93, ss(0.8, 1, u)), hd = u => d / 2 * lerp(0.86, 1, ss(0, 0.5, u)) * lerp(1, 0.92, ss(0.8, 1, u));
+  const ex = 2.6, rim = h - 1.7, C = CUSPIDES[cus];
+  const sup = (cx, cz) => Math.sign(cx) * Math.pow(Math.abs(cx), 2 / ex); // superelipse (rectángulo redondeado)
+  const H = (x, z) => { const W = hw(1), D = hd(1); let v = 0; for (const [cx, cz, a, r] of C) v += a * Math.exp(-(((x - cx * W) / (r * w)) ** 2 + ((z - cz * D) / (r * w)) ** 2));
+    return v - 0.35 * Math.exp(-((z / (0.18 * D)) ** 2)) * (tipo === 'mol' ? 1 : 0.6); };
+  const P = [], idx = [];
+  for (let r = 0; r <= NW + NC; r++) for (let a = 0; a < NA; a++) {
+    const th = 2 * Math.PI * a / NA, cx = sup(Math.cos(th)), cz = sup(Math.sin(th));
+    let x, y, z;
+    if (r <= NW) { const u = r / NW; x = cx * (hw(u) + extra); z = cz * (hd(u) + extra); y = -2.5 + u * (rim + 2.5) + ss(0.55, 1, u) * H(cx * hw(1), cz * hd(1)) + extra * u; }
+    else { const k = 1 - (r - NW) / NC, kk = Math.pow(k, 0.85); x = cx * hw(1) * kk; z = cz * hd(1) * kk; y = rim + H(x, z) + extra; x *= (hw(1) + extra) / hw(1); z *= (hd(1) + extra) / hd(1); }
+    P.push(x, y, z);
+  }
+  for (let r = 0; r < NW + NC; r++) for (let a = 0; a < NA; a++) { const i = r * NA + a, j = r * NA + (a + 1) % NA; idx.push(i, i + NA, j, j, i + NA, j + NA); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
+const caraVestibular = (t, u) => t.tipo === 'pm' || t.tipo === 'mol' ? t.d / 2 * lerp(0.86, 1, ss(0, 0.5, u)) * lerp(1, 0.92, ss(0.8, 1, u))
+  : t.d / 2 * (t.tipo === 'inc' ? lerp(1, 0.28, Math.pow(u, 1.2)) : lerp(1, 0.45, Math.pow(u, 1.3))) - (t.tipo === 'inc' ? 0.6 : 0.5) * u;
+function coronaGeo(t, extra = 0) {
+  if (t.tipo === 'pm' || t.tipo === 'mol') return coronaPost(t, extra);
+  const { tipo, w, h, d } = t;
   const g = new THREE.SphereGeometry(1, 44, 30), pa = g.attributes.position;
   for (let i = 0; i < pa.count; i++) {
     const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i);
-    const u = (Math.sign(y) * Math.pow(Math.abs(y), 0.55) + 1) / 2; // 0 cervical, 1 incisal/oclusal
+    const u = (Math.sign(y) * Math.pow(Math.abs(y), 0.55) + 1) / 2; // 0 cervical, 1 incisal
     const xs = Math.sign(x) * Math.pow(Math.abs(x), 0.7), zs = Math.sign(z) * Math.pow(Math.abs(z), 0.75);
     let hw, hd, zc = 0, Y = -2.5 + u * (h + 2.5);
     if (tipo === 'inc') { hw = w / 2 * lerp(0.7, 1, ss(0, 0.7, u)); hd = d / 2 * lerp(1, 0.28, Math.pow(u, 1.2)); zc = -0.6 * u; Y -= 0.3 * Math.pow(Math.abs(xs), 6) * ss(0.85, 1, u); }
-    else if (tipo === 'can') { hw = w / 2 * lerp(0.7, 1, ss(0, 0.55, u)) * lerp(1, 0.55, ss(0.75, 1, u)); hd = d / 2 * lerp(1, 0.45, Math.pow(u, 1.3)); zc = -0.5 * u; Y -= 2.2 * Math.abs(xs) * ss(0.72, 1, u); }
-    else if (tipo === 'pm') { hw = w / 2 * lerp(0.74, 1, ss(0, 0.5, u)); hd = d / 2 * lerp(0.92, 0.82, u); Y -= (1.6 * Math.abs(xs) + 1.4 * (1 - zs) / 2) * ss(0.7, 1, u); } // cúspide vestibular más alta
-    else { hw = w / 2 * lerp(0.8, 1, ss(0, 0.5, u)); hd = d / 2 * lerp(0.9, 0.85, u); // primer molar inferior: 3 cúspides vestibulares y 2 linguales
-      const vest = 0.5 - 0.5 * Math.cos(3 * Math.PI * xs), ling = 0.5 - 0.5 * Math.cos(2 * Math.PI * xs), b = (zs + 1) / 2;
-      Y -= (1.1 * lerp(ling, vest, b) + 0.9 * Math.pow(Math.abs(xs), 3) + 1.2 * (1 - Math.abs(zs))) * ss(0.7, 1, u); }
-    const n = new THREE.Vector3(xs * hw, 0, zs * hd);
+    else { hw = w / 2 * lerp(0.7, 1, ss(0, 0.55, u)) * lerp(1, 0.55, ss(0.75, 1, u)); hd = d / 2 * lerp(1, 0.45, Math.pow(u, 1.3)); zc = -0.5 * u; Y -= 2.2 * Math.abs(xs) * ss(0.72, 1, u); }
     pa.setXYZ(i, xs * (hw + extra), Y + (u > 0.97 ? extra : extra * (2 * u - 1) * 0.6), zc + zs * (hd + extra));
   }
   g.computeVertexNormals(); return g;
@@ -337,8 +359,8 @@ function crearArcada() {
       let att = null;
       if (CON_ATTACH[idx]) { const tipo = CON_ATTACH[idx], u = 0.5;
         const [aw, ah] = tipo === 'v' ? [1.9, 3.2] : tipo === 'h' ? [3.2, 1.9] : [2.6, 2.0];
-        const hd = t.d / 2 * (t.tipo === 'inc' ? lerp(1, 0.28, Math.pow(u, 1.2)) : t.tipo === 'can' ? lerp(1, 0.45, Math.pow(u, 1.3)) : lerp(0.92, 0.82, u)) + (t.tipo === 'pm' ? 0 : -0.5 * u);
-        att = new THREE.Mesh(new RoundedBoxGeometry(aw, ah, 1.6, 3, 0.35), matAtt); att.position.set(0, -2.5 + u * (t.h + 2.5), hd + 0.05);
+        const hd = caraVestibular(t, u);
+        att = new THREE.Mesh(new RoundedBoxGeometry(aw, ah, 1.6, 3, 0.35), matAtt); att.position.set(0, -2.5 + u * ((t.tipo === 'pm' || t.tipo === 'mol' ? t.h - 1.7 : t.h) + 2.5), hd + 0.05);
         if (tipo === 'rot') att.rotation.z = 0.35;
         cuerpo.add(att);
       }
@@ -401,7 +423,7 @@ window.cuadro = t => {
   if (actual.custom) {
     Object.values(inst).forEach(m => (m.visible = false));
     const raiz = actual.aplicar(t); if (!raiz.parent) scene.add(raiz);
-    const cam = actual.camara(t), az = cam.az * Math.PI / 180, el = cam.el * Math.PI / 180;
+    const cam = window.camAli || actual.camara(t), az = cam.az * Math.PI / 180, el = cam.el * Math.PI / 180;
     camera.position.set(cam.d * Math.sin(az) * Math.cos(el), cam.ty + cam.d * Math.sin(el), cam.tz + cam.d * Math.cos(az) * Math.cos(el)); camera.lookAt(0, cam.ty, cam.tz);
     effect.render(scene, camera); fondo(); ctx.drawImage(renderer.domElement, 0, 0);
     for (const [txt, a, b] of actual.etiquetas) etiqueta(txt, Math.min(ss(a, a + 0.4, t), 1 - ss(b - 0.4, b, t)));
@@ -424,4 +446,5 @@ window.cuadro = t => {
   for (const [txt, a, b] of actual.etiquetas) etiqueta(txt, Math.min(ss(a, a + 0.4, t), 1 - ss(b - 0.4, b, t)));
   return out.toDataURL('image/jpeg', 0.92);
 };
+window.camAli = null;
 window.listo = true;

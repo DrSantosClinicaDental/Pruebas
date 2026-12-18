@@ -1,7 +1,7 @@
 # CONTEXTO — App "Expediente Dr. Santos Clínica Dental" (PWA)
 
 Adjunte este archivo y el .zip de la app al iniciar una conversación nueva.
-Estado al 16 de diciembre de 2026 · versión publicada **v1.10.1**.
+Estado al 16 de diciembre de 2026 · versión publicada **v1.11.0**.
 
 ## Para Claude: cómo trabajar con este usuario
 - Usuario: C.D. Sebastián Roberto Santos Sánchez, Cirujano Dentista (UACJ), cédula 15499482. Clínica "Dr. Santos Clínica Dental", Av. Plutarco Elías Calles #315, Col. Colegio, C.P. 32340, Cd. Juárez, Chih. Trabaja solo. Sitio público para pacientes: clinicadentaldrsantos.com (no tiene relación con la app).
@@ -11,6 +11,12 @@ Estado al 16 de diciembre de 2026 · versión publicada **v1.10.1**.
 - Ilustraciones: exige exactitud anatómica (ejemplo de error reprobado: pulpa bajando por la furca entre dos raíces en vez de entrar a cada conducto). No copiar ilustraciones de internet; usar referencias anatómicas y, si se usan imágenes ajenas, solo con licencia que lo permita (p. ej. CC BY con atribución).
 - Ya autorizó que Claude haga los cambios y los suba a GitHub ("tú harás todo").
 - Los datos de pacientes nunca van al repositorio (es público).
+
+## Usuarios (desde v1.11.0)
+- La app tiene dos usuarios en js/usuarios.js: **Dr. Santos** (base IndexedDB `expediente-dental`, folios DS-, logo de la clínica) y **Dra. Martha Imelda Sánchez Sapién** (Cirujano Dentista, U.A.G., céd. 1093598, Plutarco Elías Calles #315 Sur, Fracc. El Colegio; tel. consultorio 251-9940, cel. (656) 638-0579; base `expediente-dental-msanchez`, folios MS-, SIN logo de Dr. Santos).
+- Al abrir: "¿Quién entra?" → PIN del usuario (se crea obligatoriamente la primera vez). Opción "Entrar siempre con este usuario en este dispositivo" (localStorage usuarioFijo). "Cambiar de usuario" en Inicio y en la pantalla de PIN.
+- Cada usuario: su propio perfil, PIN, pacientes, respaldos y archivos de AirDrop; un archivo de un usuario no se puede recibir/restaurar en otro.
+- Textos neutros en género donde aparece el nombre del odontólogo; si no hay nombre de establecimiento se usa el nombre del odontólogo.
 
 ## Dónde está
 - App: https://drsantosclinicadental.github.io/Pruebas/ (GitHub Pages, rama main, raíz).

@@ -3,22 +3,9 @@
 // Tipos de campo: text, number, date, tel, email, textarea, select, check,
 // checks (varias opciones), matrix (filas x columnas), yesnolist (Sí/No + detalle), calc.
 
-export const PERFIL_DEFAULT = {
-  clinica: 'Dr. Santos Clínica Dental',
-  odontologo: 'C.D. Sebastián Roberto Santos Sánchez',
-  titulo: 'Cirujano Dentista',
-  institucion: 'Universidad Autónoma de Ciudad Juárez',
-  cedula: '15499482',
-  cedulaEsp: '',
-  especialidad: '',
-  domicilio: 'Av. Plutarco Elías Calles #315, Col. Colegio, C.P. 32340, Cd. Juárez, Chih.',
-  telefono: '',
-  correo: '',
-  web: '',
-  responsableSanitario: 'C.D. Sebastián Roberto Santos Sánchez',
-  avisoFuncionamiento: '',
-  logo: '',
-};
+import { USUARIOS, usuarioActivo } from './usuarios.js';
+// Datos por omisión del perfil = los del usuario que entró (cada uno puede editarlos en Perfil).
+export const PERFIL_DEFAULT = { ...(usuarioActivo() || USUARIOS[0]).perfil };
 
 export const PERFIL_SCHEMA = [{
   id: 'perfil', titulo: 'Datos profesionales y del establecimiento',

@@ -74,7 +74,7 @@ export async function ver(el, tipo, clave, pid) {
         : `Yo, ${nombre}${pac ? `, de ${esc(edad(pac.fechaNac))}` : `, de ${L(10)} años`}, ☐ por mi propio derecho ☐ como representante legal de ${L(60)},`;
       const cuerpo = `
         <p class="doc-meta">${fecha}${pac ? ` · Expediente ${esc(pac.folio)}` : ''}</p>
-        <p>${quien} declaro que el ${esc(p.odontologo)}, cédula profesional ${esc(p.cedula)}, de ${esc(p.clinica)}, me explicó en lenguaje claro lo siguiente y que pude hacer todas mis preguntas:</p>
+        <p>${quien} declaro que ${esc(p.odontologo)}, cédula profesional ${esc(p.cedula)}${p.clinica ? `, de ${esc(p.clinica)}` : ''}, me explicó en lenguaje claro lo siguiente y que pude hacer todas mis preguntas:</p>
         <dl class="cons">
           <dt>Procedimiento</dt><dd>${esc(c.procedimiento)}<br>Diente(s) o zona: ${L(60)}</dd>
           <dt>Objetivo</dt><dd>${esc(c.objetivo)}</dd>
@@ -269,11 +269,11 @@ const ic = (k, cls = 'ico') => ICO[k].startsWith('<svg') ? ICO[k] : `<svg viewBo
 const banda = (icono, kicker, titulo) => `<div class="lt-banda"><div class="lt-bico">${icono}</div><div><div class="lt-kicker">${kicker}</div><h1 class="lt-h">${titulo}</h1></div></div>`;
 
 async function letrero(el, clave, p) {
-  const pie = ref => `<div class="lt-pie"><span>${esc(p.clinica)}</span><span>${ref}</span></div>`;
+  const pie = ref => `<div class="lt-pie"><span>${esc(p.clinica || p.odontologo)}</span><span>${ref}</span></div>`;
   const etiqueta = (titulo, contenido, nota) => `<div class="lt-eti">
       <div class="lt-eti-ico">${ICO.bio}</div>
       <div class="lt-eti-txt"><div class="lt-eti-t">${titulo}</div><div class="lt-eti-c">${contenido}</div>
-        <div class="lt-eti-campos"><span>Generador: <b>${esc(p.clinica)}</b></span><span>Fecha de inicio: ${L(32)}</span><span>Fecha de cierre: ${L(32)}</span></div>
+        <div class="lt-eti-campos"><span>Generador: <b>${esc(p.clinica || p.odontologo)}</b></span><span>Fecha de inicio: ${L(32)}</span><span>Fecha de cierre: ${L(32)}</span></div>
         <div class="lt-eti-nota">${nota}</div></div></div>`;
   const doble = html => `<div class="lt-doble">${html}<div class="lt-corte">✂ - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -</div>${html}</div>`;
   const pasos = [['reloj', 'Retire anillos, pulseras y reloj'], ['gota', 'Moje sus manos con agua'], ['jabon', 'Aplique jabón antiséptico suficiente'],
