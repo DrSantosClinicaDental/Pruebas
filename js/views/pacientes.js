@@ -68,7 +68,7 @@ export async function detalle(el, id) {
         ${hc ? `<a class="btn" href="#/historia/${id}/imprimir">Imprimir / PDF</a>` : ''}
         <a class="btn" href="#/registro/${id}">Que el paciente actualice sus datos</a>
       </div>
-      ${hc?.porPaciente ? `<div class="alert info">Datos personales, motivo, higiene y hábitos llenados por ${hc.data.informante === 'El propio paciente' ? 'el paciente' : esc(hc.data.informanteNombre || 'el informante')} el ${fmtFechaHora(hc.fecha)} Falta completar el interrogatorio clínico: toque <b>Actualizar historia</b>.</div>` : ''}
+      ${hc?.porPaciente ? `<div class="alert info">Datos personales, motivo, higiene y hábitos llenados por ${hc.data.informante === 'El propio paciente' ? 'el paciente' : esc(hc.data.informanteNombre || 'el informante')} el ${fmtFechaHora(hc.fecha)} Falta completar el interrogatorio clínico: toque <b>Actualizar historia</b>.${p.registro?.idioma === 'en' ? ' <b>Contestó en inglés</b>: las opciones ya están en español; lo que escribió a mano quedó en inglés.' : ''}</div>` : ''}
       ${p.registro ? `<p class="hint">Aviso de privacidad aceptado y firmado el ${fmtFechaHora(p.registro.fecha)}${p.registro.finalidadesAdicionales ? '' : ' · no acepta finalidades adicionales (no enviar recordatorios)'}</p>` : ''}
       ${versiones.length ? `<ul class="mini">${versiones.map(v => `<li>Versión ${v.version} · ${fmtFechaHora(v.fecha)}${v.porPaciente ? ' (paciente)' : ''}
         <a href="#/historia/${id}/imprimir/${v.id}">ver</a></li>`).join('')}</ul>` : ''}

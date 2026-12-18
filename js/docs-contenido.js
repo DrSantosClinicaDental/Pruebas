@@ -322,6 +322,22 @@ export const AVISO_PRIVACIDAD = (p) => ({
   consentimiento: 'Consiento expresamente el tratamiento de mis datos personales sensibles para las finalidades necesarias descritas en este aviso.',
 });
 
+// Traducción de cortesía para pacientes de habla inglesa (registro en el iPad).
+export const AVISO_EN = (p) => ({
+  titulo: 'Privacy notice',
+  secciones: [
+    ['Data controller', `${p.odontologo}, with an office at ${p.domicilio}, is responsible for processing your personal data${p.correo ? ` and can be contacted at ${p.correo}` : ''}${p.telefono ? ` or by phone at ${p.telefono}` : ''}.`],
+    ['Data we collect', 'Identification and contact data: name, date of birth, sex, CURP (Mexican ID number), address, phone, email and emergency contact; for minors, data of the parent or guardian. SENSITIVE personal data: past and present health status, family medical history, allergies, medications, habits, X-rays, clinical photographs and any other information in the clinical record.'],
+    ['Required purposes', 'To provide dental care; to create and keep your clinical record as required by health regulations; to issue prescriptions, treatment estimates and receipts; to schedule and confirm appointments; to follow up on your treatment; and to comply with requests from health or judicial authorities.'],
+    ['Additional purposes', 'To send you reminders for preventive checkups and information about the services of this office.'],
+    ['Data sharing', 'Your data is shared only as strictly necessary with dental laboratories and specialists you are referred to for your treatment, and with authorities when required by law. We do not sell or transfer your data.'],
+    ['Retention', 'Your clinical record is kept for at least 5 years after your last visit, as required by health regulations, and is then securely deleted.'],
+    ['Your rights', 'You may request access to, correction or deletion of your data, object to its processing, or revoke your consent, in writing at the office address' + (p.correo ? ` or by email to ${p.correo}` : '') + ', stating your name, the right you wish to exercise and how we can reply to you. Deletion of clinical record data is limited by the legal retention period. If you believe your request was not properly handled, you may contact the Mexican authority (Secretaría Anticorrupción y Buen Gobierno).'],
+    ['Changes to this notice', `Any changes will be posted at the office${p.web ? ` and at ${p.web}` : ''}.`],
+  ],
+  consentimiento: 'I expressly consent to the processing of my sensitive personal data for the required purposes described in this notice.',
+});
+
 // ---------- Bitácoras ----------
 export const BITACORAS = {
   esterilizacion: { titulo: 'Bitácora de esterilización', ref: 'NOM-013-SSA2-2015, 8.19 a 8.24',
