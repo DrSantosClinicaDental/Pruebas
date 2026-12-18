@@ -12,6 +12,7 @@ import * as receta from './views/receta.js';
 import * as vademecum from './views/vademecum.js';
 import * as documentos from './views/documentos.js';
 import * as presupuestos from './views/presupuestos.js';
+import * as registro from './views/registro.js';
 
 // Rutas (#/...). Los módulos de las siguientes sesiones se agregan aquí.
 const ID = '([\\w-]+)';
@@ -42,6 +43,9 @@ const rutas = [
   [new RegExp(`^#/presupuesto/${ID}/${ID}/imprimir$`), presupuestos.imprimirPresupuesto],
   [new RegExp(`^#/presupuesto/${ID}/${ID}/estudios$`), presupuestos.solicitudEstudios],
   [new RegExp(`^#/presupuesto/${ID}/${ID}$`), presupuestos.editar],
+  [/^#\/registro$/, el => registro.inicio(el)],
+  [/^#\/registro\/llenar$/, registro.llenar],
+  [new RegExp(`^#/registro/${ID}$`), registro.inicio],
   [/^#\/perfil$/, perfil.render],
   [/^#\/respaldo$/, respaldo.render],
 ];
@@ -54,6 +58,7 @@ async function navegar() {
   for (const [re, fn] of rutas) {
     const m = h.match(re);
     if (!m) continue;
+    document.body.classList.toggle('kiosco', h === '#/registro/llenar');
     try { await fn(app, ...m.slice(1)); }
     catch (e) { console.error(e); app.innerHTML = `<div class="alert danger">Ocurrió un error: ${esc(e.message)}</div>`; }
     scrollTo(0, 0);

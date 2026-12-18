@@ -504,3 +504,39 @@ textarea.falta { border-color: var(--danger); background: var(--danger-bg); }
 .hoja .rx-nota-pac { font-size: 8.5pt; text-align: center; margin: 0 0 2mm; font-style: italic; }
 .ctl-hint { color: #8a5a00; }
 .check { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0; font-size: .92rem; } .check input { margin-top: 3px; }
+
+/* ---------- v1.9: arreglos de casillas y registro por el paciente (iPad) ---------- */
+.check input, .chk input { width: 22px; min-width: 22px; height: 22px; min-height: 22px; padding: 0; flex: none; accent-color: var(--pri); }
+.grid > .check, .grid > .chk { grid-column: 1 / -1; }
+body.kiosco .bottomnav, body.kiosco .back { display: none; }
+body.kiosco main { max-width: 900px; padding-bottom: 40px; }
+body.kiosco { font-size: 18px; }
+.kiosco-top { display: flex; align-items: center; gap: 12px; margin: 6px 0 12px; color: var(--sub); }
+.kprog { flex: 1; height: 8px; background: #dfe7e7; border-radius: 99px; overflow: hidden; } .kprog span { display: block; height: 100%; background: var(--pri); }
+.klink { background: none; border: 0; color: var(--sub); font: inherit; text-decoration: underline; padding: 8px; }
+.kcard { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 22px 24px 26px; }
+.kcard h1 { font-size: 1.7rem; margin: 0 0 10px; } .kt { font-size: 1.1rem; }
+.kq { font-size: 1.15rem; margin: 22px 0 10px; color: var(--txt); }
+.kf > span { font-size: 1rem; } .kf input, .kf textarea { font-size: 1.1rem; min-height: 54px; }
+.ops { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.op { min-height: 58px; padding: 10px 14px; border: 2px solid #c4d0d0; border-radius: 12px; background: #fff; font: inherit; font-size: 1.05rem; color: var(--txt); text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.op[aria-pressed="true"] { background: var(--pri); border-color: var(--pri); color: #fff; font-weight: 600; }
+.ops.multi .op[aria-pressed="true"]::before { content: "✓ "; }
+.kchk { display: block; width: 100%; text-align: left; margin: 10px 0; min-height: 58px; padding: 12px 14px 12px 52px; border: 2px solid #c4d0d0; border-radius: 12px; background: #fff; font: inherit; font-size: 1.02rem; color: var(--txt); position: relative; touch-action: manipulation; }
+.kchk::before { content: ""; position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 24px; height: 24px; border: 2px solid #8aa; border-radius: 6px; background: #fff; }
+.kchk[aria-pressed="true"] { border-color: var(--pri); background: #e9f6f3; }
+.kchk[aria-pressed="true"]::before { content: "✓"; color: #fff; background: var(--pri); border-color: var(--pri); text-align: center; line-height: 22px; font-weight: 700; }
+.aviso-box { max-height: 300px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; padding: 4px 14px; font-size: .92rem; background: #fafcfc; -webkit-overflow-scrolling: touch; }
+.firma-box { position: relative; } .firma-box canvas { width: 100%; height: 180px; border: 2px dashed #8aa; border-radius: 12px; background: #fff; touch-action: none; display: block; }
+.firma-box .btn { position: absolute; right: 8px; top: 8px; }
+.knav { display: flex; justify-content: space-between; gap: 12px; margin-top: 16px; position: sticky; bottom: 0; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); background: var(--bg); }
+.kbtn { min-height: 60px; min-width: 180px; font-size: 1.15rem; }
+.resumen { margin: 0; } .resumen > div { display: grid; grid-template-columns: 200px 1fr auto; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.resumen dt { color: var(--sub); } .resumen dd { margin: 0; }
+@media (max-width: 600px) { .resumen > div { grid-template-columns: 1fr auto; } .resumen dt { grid-column: 1 / -1; } .kbtn { min-width: 0; flex: 1; } }
+.kfin { text-align: center; padding: 60px 24px; }
+/* iPad/iPhone: Safari no respeta width:100% en campos de fecha */
+input[type="date"], input[type="time"] { -webkit-appearance: none; appearance: none; min-width: 0; display: block; text-align: left; }
+input[type="date"]::-webkit-date-and-time-value { text-align: left; }
+.field > .inline { flex: none; } /* evita el hueco en "Descuento" */
+@media (min-width: 700px) { .tiles { grid-template-columns: repeat(3, 1fr); } }

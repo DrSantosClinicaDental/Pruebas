@@ -8,20 +8,21 @@ export async function render(el) {
   const ultimo = await getConfig('ultimoRespaldo');
   const dias = ultimo ? Math.floor((Date.now() - new Date(ultimo)) / 864e5) : null;
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1); // el iPad se presenta como Mac
 
   el.innerHTML = `
     <h1>${esc(perfil.clinica)}</h1>
     <p class="sub">${esc(perfil.odontologo)} · Céd. ${esc(perfil.cedula)}</p>
     ${n && (dias === null || dias >= 7) ? `<a class="alert warn" href="#/respaldo">${dias === null ? 'Aún no ha hecho ningún respaldo.' : `Último respaldo hace ${dias} días.`} Toque aquí para respaldar.</a>` : ''}
     ${!standalone ? `<section class="card install">
-      <h2>Instalar en el teléfono</h2>
+      <h2>Instalar en este dispositivo</h2>
       ${ios ? '<p>En Safari: toque <strong>Compartir</strong> → <strong>Agregar a pantalla de inicio</strong> → verifique que esté activo <em>Abrir como app web</em> → <strong>Agregar</strong>.</p>'
             : '<p>En Chrome: menú <strong>⋮</strong> → <strong>Instalar aplicación</strong> (o "Agregar a pantalla principal").</p><button class="btn primary hidden" id="instalar">Instalar ahora</button>'}
     </section>` : ''}
     <div class="tiles">
       <a class="tile" href="#/paciente/nuevo"><b>+</b>Nuevo paciente</a>
       <a class="tile" href="#/pacientes"><b>${n}</b>Pacientes</a>
+      <a class="tile" href="#/registro"><b>📋</b>Registro por el paciente</a>
       <a class="tile" href="#/recetas"><b>℞</b>Recetas</a>
       <a class="tile" href="#/presupuestos"><b>$</b>Presupuestos</a>
       <a class="tile" href="#/documentos"><b>🖨</b>Documentos</a>

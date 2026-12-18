@@ -1,7 +1,7 @@
 # CONTEXTO — App "Expediente Dr. Santos Clínica Dental" (PWA)
 
 Adjunte este archivo y el .zip de la app al iniciar una conversación nueva.
-Estado al 16 de diciembre de 2026 · versión publicada **v1.8.0**.
+Estado al 16 de diciembre de 2026 · versión publicada **v1.9.0**.
 
 ## Para Claude: cómo trabajar con este usuario
 - Usuario: C.D. Sebastián Roberto Santos Sánchez, Cirujano Dentista (UACJ), cédula 15499482. Clínica "Dr. Santos Clínica Dental", Av. Plutarco Elías Calles #315, Col. Colegio, C.P. 32340, Cd. Juárez, Chih. Trabaja solo. Sitio público para pacientes: clinicadentaldrsantos.com (no tiene relación con la app).
@@ -19,7 +19,7 @@ Estado al 16 de diciembre de 2026 · versión publicada **v1.8.0**.
 - Guía de regularización sanitaria (doc en Claude): https://claude.ai/artifact/22NLaWjGR7yAyjvwvcunYt
 
 ## Tecnología
-- HTML + CSS + JavaScript (módulos ES), sin compilación. PWA instalable (iPhone 15 Pro en Safari; después Samsung S23).
+- HTML + CSS + JavaScript (módulos ES), sin compilación. PWA instalable en iPhone 15 Pro y iPad Pro 2018 (Safari). El Samsung quedó fuera.
 - Datos solo en el teléfono: IndexedDB (`js/db.js`, DB_VERSION 2). Stores: config, pacientes, historias, notas, odontograma, estudios, recetas, consentimientos, bitacoras, presupuestos, auditoria. Respaldo manual en JSON.
 - PIN opcional (SHA-256). Rutas con hash en `js/app.js`.
 - Impresión: `js/hojas.js` arma hojas reales (carta 215.9×279.4 mm, horizontal, media carta) y las muestra a escala. Imprimir usa `#print-root` con `@page margin 0`; PDF con html2canvas + jsPDF (`vendor/`). Clases: `.salto` (hoja nueva), `.nosplit`, `.firmas`. En `ui.js`: `activarImpresion(el,{tamano,nombre})`, `barraImpresion()`, `encabezado()`, `logoSrc(perfil)`.
@@ -42,6 +42,8 @@ js/views/  inicio, pacientes, historia, notas, odontograma, estudios, receta, va
 - Documentos imprimibles: HC en blanco (2 hojas), 11 consentimientos (2 testigos), alta voluntaria, aviso de privacidad, protocolos de esterilización y clínicos, bitácoras, letreros con diseño (lavado de manos, RPBI, rayos X, privacidad).
 - Vademécum interactivo por situación clínica, con recomendado, alternativas según el paciente (dolor intenso, otro AINE, metamizol, clonixinato, tramadol como último recurso, hipertensión, alergias, embarazo, niño), contraindicaciones, marcas y fuentes.
 - Presupuestos (#/presupuestos, mosaico en Inicio): resumen (por cobrar, cobrado este mes, vigentes sin aceptar), lista de todos los pacientes con filtros por estado y buscador, nuevo presupuesto eligiendo paciente, lista de precios editable (#/precios, guardada en config 'precios'; al inicio trae los tratamientos del odontograma sin precio). En el editor: agregar de la lista de precios; al importar del plan, si el tratamiento no tiene costo usa el de la lista. Sección "Estudios diagnósticos" (pr.estudios; catálogo y reglas en js/estudios-catalogo.js): sugiere estudios según los conceptos (ortodoncia → panorámica + lateral de cráneo; implantes → panorámica + CBCT; terceros molares → panorámica; endodoncia → periapical; periodoncia → serie completa + aletas), con fuentes (ADA/AAOMR JADA 2026;157(1):20-35; BOS 2015; AAOMR 2012). Hoja "Solicitud de estudios de imagen" (#/presupuesto/pid/prid/estudios, media carta) con nombre, cédula, fecha y firma (NOM-229-SSA1-2002, 7.3.2); el presupuesto impreso lista los estudios e indica si su costo está incluido.
+- Registro por el paciente (#/registro, #/registro/<pid>, asistente en #/registro/llenar con body.kiosco): pensado para el iPad. 8 pasos con botones grandes: quién llena, datos, contacto (tutor si es menor), motivo y última visita, higiene, hábitos, aviso de privacidad (AVISO_PRIVACIDAD) con consentimiento expreso, declaración de veracidad y firma con el dedo, revisión. Crea o actualiza el paciente (p.registro: fecha, informante, firma, finalidadesAdicionales) y una versión de historia con porPaciente:true (el expediente avisa que falta el interrogatorio clínico). Al terminar borra el desbloqueo para que pida PIN.
+- Compartir iPhone ↔ iPad (Respaldo → "Compartir entre iPhone e iPad", js/sync.js): archivo JSON cifrado AES-GCM (PBKDF2 600 000, clave en config claveSync) enviado por AirDrop; "Recibir datos" UNE sin borrar (gana el _mod más reciente; db.put ahora pone _mod). Comparte config perfil, precios, vadPropio, vadValidado. Contadores de folio = máximo; paciente recién recibido con folio repetido se renumera. La sincronización automática en la nube sigue pendiente (Supabase).
 - Recetas (#/recetas): elegir México o USA; datos del paciente; medicamentos desde el vademécum, por situación o con la calculadora pediátrica; indicaciones al paciente editables. Hoja carta completa con logo B/N, sello y firma al pie. México: genérico + marca de ejemplo + leyenda de genérico intercambiable; controlados de Fracción III (tramadol, benzodiacepinas) en hoja aparte; estupefacientes bloqueados; "Fin de la prescripción" con número en letra y espacio en blanco cancelado; hoja para el paciente con medicamentos e indicaciones. USA: bilingüe, solo no controlados y vendidos en EE. UU., domicilio del paciente y teléfono del consultorio obligatorios.
 
 ## Normas y datos ya verificados (no volver a investigar salvo duda)
@@ -52,6 +54,7 @@ js/views/  inicio, pacientes, historia, notas, odontograma, estudios, receta, va
 - NOM-004-SSA3-2012, NOM-013-SSA2-2015, NOM-087-SEMARNAT-SSA1-2002, LFPDPPP 2025.
 
 ## Pendiente
-1. Nube cifrada (Supabase): el usuario debe crear la cuenta y elegir una contraseña maestra (el cifrado se hace en el teléfono; si la olvida, no hay recuperación). Esperando su decisión.
+1. Nube cifrada automática (Supabase), para no depender de AirDrop: el usuario debe crear la cuenta y elegir una contraseña maestra (el cifrado se hace en el teléfono; si la olvida, no hay recuperación). Esperando su decisión.
 2. Revisar en Vademécum → Medicamentos y tocar "Validar" en cada fármaco nuevo (lo hace el usuario).
-3. Opcional: cambiar el nombre del repositorio "Pruebas" por uno formal.
+3. Siguiente tarea pedida: sección de ilustraciones con videos cortos estilo TikTok/Instagram en ilustración 3D (implante, blanqueamiento, endodoncia).
+4. Opcional: cambiar el nombre del repositorio "Pruebas" por uno formal.

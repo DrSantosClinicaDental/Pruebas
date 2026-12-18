@@ -84,13 +84,13 @@ export async function imprimir(el, pid, hid) {
     ${barraImpresion()}
     <article class="doc">
       ${await encabezado('Historia clínica odontológica')}
-      <p class="doc-meta">Expediente ${esc(p.folio)} · Versión ${hc.version} · Elaborada ${fmtFechaHora(hc.fecha)}</p>
+      <p class="doc-meta">Expediente ${esc(p.folio)} · Versión ${hc.version} · ${hc.porPaciente ? 'Datos proporcionados por el paciente el' : 'Elaborada'} ${fmtFechaHora(hc.fecha)}</p>
       ${alertasClinicas(hc).filter(a => a.nivel === 'danger').map(a => `<p class="doc-alerta">${esc(a.texto)}</p>`).join('')}
       ${renderLectura(PACIENTE_SCHEMA, { ...fichaPaciente, fechaNac: `${fmtFecha(p.fechaNac)} (${edad(p.fechaNac)})` })}
       ${renderLectura(seccionesDe(hc.especialidades || []), hc.data, { agruparVacias: true })}
       <div class="firmas">
         <div><span></span>Nombre y firma del paciente, padre, madre o tutor</div>
-        <div><span></span>${esc(hc.elaboro || '')}<br>Cédula profesional ${esc(hc.cedula || '')}</div>
+        <div><span></span>${hc.porPaciente ? 'Nombre, firma y cédula del odontólogo' : `${esc(hc.elaboro || '')}<br>Cédula profesional ${esc(hc.cedula || '')}`}</div>
       </div>
     </article>`;
   activarImpresion(el, { nombre: `Historia clinica ${nombreCompleto(p)} v${hc.version}` });

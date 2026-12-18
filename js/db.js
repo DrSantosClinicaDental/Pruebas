@@ -2,7 +2,7 @@
 // desde ahora para no tener que migrar la base en sesiones futuras.
 const DB_NAME = 'expediente-dental';
 const DB_VERSION = 2;
-const STORES = {
+export const STORES = {
   config: { keyPath: 'key' },
   pacientes: { keyPath: 'id' },
   historias: { keyPath: 'id', idx: ['pacienteId'] },
@@ -46,6 +46,7 @@ export async function all(name) { return asPromise((await store(name)).getAll())
 export async function byIndex(name, index, value) { return asPromise((await store(name)).index(index).getAll(value)); }
 
 export async function put(name, obj) {
+  if (name !== 'auditoria') obj._mod = new Date().toISOString(); // fecha de última modificación (para unir datos entre dispositivos)
   await asPromise((await store(name, 'readwrite')).put(obj));
   if (name !== 'auditoria' && name !== 'config') await audit('guardar', name, obj.id);
   return obj;
@@ -66,6 +67,9 @@ export async function siguienteFolio() {
   return 'DS-' + String(n).padStart(4, '0');
 }
 
+// Guarda tal cual, sin cambiar la fecha de modificación (lo usa la sincronización).
+export async function putRaw(name, obj) { return asPromise((await store(name, 'readwrite')).put(obj)); }
+
 // ---------- Respaldo / restauración ----------
 const blobToB64 = b => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(b); });
 async function serializar(v) {
@@ -74,7 +78,7 @@ async function serializar(v) {
   if (v && typeof v === 'object') { const o = {}; for (const k in v) o[k] = await serializar(v[k]); return o; }
   return v;
 }
-async function deserializar(v) {
+export async function deserializar(v) {
   if (v && v.__blob) return (await fetch(v.data)).blob();
   if (Array.isArray(v)) return Promise.all(v.map(deserializar));
   if (v && typeof v === 'object') { const o = {}; for (const k in v) o[k] = await deserializar(v[k]); return o; }
