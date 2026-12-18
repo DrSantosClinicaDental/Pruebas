@@ -3,6 +3,7 @@ import { esc, nombreCompleto, edad, fmtFecha, fmtFechaHora, hoyISO, toast, volve
 import { PERFIL_DEFAULT } from '../schemas.js';
 import { HALLAZGOS, TRATAMIENTOS } from '../odonto-catalogo.js';
 import { dinero } from './odontograma.js';
+import { ESTUDIOS, sugerencias, nombreEstudio } from '../estudios-catalogo.js';
 
 const NOMBRES = Object.fromEntries([...HALLAZGOS, ...TRATAMIENTOS].map(c => [c.id, c.nombre]));
 const FORMAS = ['Efectivo', 'Tarjeta', 'Transferencia', 'Otro'];
@@ -143,6 +144,29 @@ export async function editar(el, pid, prid) {
   const lp = await listaPrecios();
   const precioDe = nombre => +(lp.find(x => norm(x.nombre) === norm(nombre))?.precio) || 0;
 
+  const es = pr.estudios ||= { sel: [], otros: '', motivo: '', indicaciones: '', incluidos: false };
+  const cardEstudios = () => {
+    const sug = sugerencias(pr.items);
+    const tiene = id => es.sel.find(x => x.id === id);
+    return `<section class="card" id="estudios">
+      <h2>Estudios diagnósticos</h2>
+      ${sug.map((r, n) => { const faltan = r.estudios.filter(id => !tiene(id)); return `<div class="alert info">
+        <b>${esc(r.tratamiento)}:</b> se sugiere ${r.estudios.map(nombreEstudio).map(x => x[0].toLowerCase() + x.slice(1)).join(' y ')}.
+        ${faltan.length ? `<button class="btn sm" data-sug="${n}">Agregar</button>` : ' ✓ Agregado'}
+        <details><summary>Por qué y fuentes</summary><p>${esc(r.nota)}</p><div class="sit-fuentes">${r.fuentes.map(esc).join('<br>')}</div></details></div>`; }).join('')}
+      <p class="sit-fuentes">Las sugerencias dependen de los conceptos del presupuesto. Cada estudio debe justificarse después de la exploración clínica (NOM-229-SSA1-2002, 7.3.3).</p>
+      ${ESTUDIOS.map(e => { const x = tiene(e.id); return `<label class="chk"><input type="checkbox" data-est="${e.id}"${x ? ' checked' : ''}> ${esc(e.nombre)}</label>
+        ${x && e.zona ? `<label class="field"><span>Zona o dientes</span><input data-zona="${e.id}" value="${esc(x.zona)}" placeholder="p. ej. 36 o zona de 46"></label>` : ''}`; }).join('')}
+      <div class="grid">
+        <label class="field full"><span>Otro estudio</span><input id="eotros" value="${esc(es.otros)}"></label>
+        <label class="field full"><span>Información clínica para el radiólogo</span><textarea id="emotivo" rows="2" placeholder="Motivo del estudio o diagnóstico presuntivo">${esc(es.motivo)}</textarea></label>
+        <label class="field full"><span>Indicaciones para el gabinete (opcional)</span><input id="eind" value="${esc(es.indicaciones)}" placeholder="p. ej. entregar las imágenes en formato digital"></label>
+      </div>
+      <label class="chk"><input type="checkbox" id="eincl"${es.incluidos ? ' checked' : ''}> El costo de los estudios está incluido en este presupuesto</label>
+      ${es.sel.length || es.otros ? `<div class="actions"><a class="btn" href="#/presupuesto/${pid}/${prid}/estudios">🖨 Solicitud de estudios</a></div>` : ''}
+    </section>`;
+  };
+
   const draw = () => {
     const c = calcular(pr);
     el.innerHTML = `${volver(`#/presupuestos/${pid}`, 'Presupuestos')}
@@ -170,6 +194,7 @@ export async function editar(el, pid, prid) {
         <label class="field"><span>Condiciones de pago</span><input id="fpago" value="${esc(pr.formaPago)}" placeholder="p. ej. 50 % de anticipo y el resto al terminar"></label>
         <label class="field full"><span>Notas para el paciente</span><textarea id="notas" rows="2">${esc(pr.notas)}</textarea></label>
       </section>
+      ${cardEstudios()}
       <div class="totales card"><div><span>Subtotal</span><span>${dinero(c.subtotal)}</span></div>
         ${c.desc ? `<div><span>Descuento</span><span>− ${dinero(c.desc)}</span></div>` : ''}
         <div class="saldo"><span>Total</span><span>${dinero(c.total)}</span></div>
@@ -211,6 +236,23 @@ export async function editar(el, pid, prid) {
     });
     const campo = (sel, key, num) => $(sel).addEventListener('change', async e => { pr[key] = num ? (+e.target.value || 0) : e.target.value; await guardar(); draw(); });
     campo('#desc', 'descuento', true); campo('#descTipo', 'descTipo'); campo('#vig', 'vigencia', true); campo('#estado', 'estado'); campo('#fpago', 'formaPago'); campo('#notas', 'notas');
+    const sug = sugerencias(pr.items);
+    const redraw = async () => { const y = scrollY; await guardar(); draw(); scrollTo(0, y); };
+    el.querySelectorAll('[data-sug]').forEach(b => b.addEventListener('click', async () => {
+      sug[+b.dataset.sug].estudios.forEach(id => { if (!es.sel.find(x => x.id === id)) es.sel.push({ id, zona: '' }); });
+      await redraw();
+    }));
+    el.querySelectorAll('[data-est]').forEach(c => c.addEventListener('change', async () => {
+      const id = c.dataset.est;
+      es.sel = c.checked ? [...es.sel, { id, zona: '' }] : es.sel.filter(x => x.id !== id);
+      es.sel.sort((a, b) => ESTUDIOS.findIndex(e => e.id === a.id) - ESTUDIOS.findIndex(e => e.id === b.id));
+      await redraw();
+    }));
+    el.querySelectorAll('[data-zona]').forEach(i => i.addEventListener('change', async () => { es.sel.find(x => x.id === i.dataset.zona).zona = i.value.trim(); await guardar(); }));
+    $('#eotros').addEventListener('change', async e => { es.otros = e.target.value.trim(); await redraw(); });
+    $('#emotivo').addEventListener('change', async e => { es.motivo = e.target.value.trim(); await guardar(); });
+    $('#eind').addEventListener('change', async e => { es.indicaciones = e.target.value.trim(); await guardar(); });
+    $('#eincl').addEventListener('change', async e => { es.incluidos = e.target.checked; await guardar(); });
     $('#pagar').addEventListener('click', async () => {
       const monto = +$('#pmonto').value;
       if (!(monto > 0)) return toast('Escriba el monto', 'err');
@@ -243,6 +285,7 @@ export async function imprimirPresupuesto(el, pid, prid) {
         <div class="saldo"><span>Total</span><span>${dinero(c.total)}</span></div>
         ${pagos.length ? `<div><span>Pagado</span><span>${dinero(c.pagado)}</span></div><div class="saldo"><span>Saldo pendiente</span><span>${dinero(c.saldo)}</span></div>` : ''}</div>
       ${pagos.length ? `<h3>Pagos recibidos</h3><table class="bit"><thead><tr><th>Fecha</th><th>Forma</th><th>Nota</th><th>Monto</th></tr></thead><tbody>${pagos.map(x => `<tr><td>${fmtFecha(x.fecha)}</td><td>${esc(x.forma)}</td><td>${esc(x.nota)}</td><td class="r">${dinero(x.monto)}</td></tr>`).join('')}</tbody></table>` : ''}
+      ${estudiosTxt(pr) ? `<p><b>Estudios diagnósticos requeridos antes de iniciar:</b> ${esc(estudiosTxt(pr))}.${pr.estudios.incluidos ? ' Su costo está incluido en este presupuesto.' : ' Su costo no está incluido en este presupuesto; se pagan aparte en el gabinete de radiología.'}</p>` : ''}
       ${pr.formaPago ? `<p><b>Condiciones de pago:</b> ${esc(pr.formaPago)}</p>` : ''}
       ${pr.notas ? `<p><b>Notas:</b> ${esc(pr.notas)}</p>` : ''}
       <p class="pie">Precios en pesos mexicanos. El plan puede modificarse si durante el tratamiento se encuentran condiciones no visibles al momento del diagnóstico; cualquier cambio se informará y presupuestará antes de realizarse. Este documento no es un comprobante fiscal.</p>
@@ -266,4 +309,27 @@ export async function recibo(el, pid, prid, pagoId) {
       <p class="pie">Registrado ${fmtFechaHora(x.registrado)}. Este recibo no es un comprobante fiscal.</p>
     </article>`;
   activarImpresion(el, { nombre: `Recibo ${pr.folio} ${nombreCompleto(p)}` });
+}
+
+const estudiosTxt = pr => [...(pr.estudios?.sel || []).map(x => nombreEstudio(x.id) + (x.zona ? ` (${x.zona})` : '')), pr.estudios?.otros].filter(Boolean).join('; ');
+
+// ---------- Solicitud de estudios (hoja para el gabinete de radiología) ----------
+export async function solicitudEstudios(el, pid, prid) {
+  const p = await get('pacientes', pid), pr = await get('presupuestos', prid);
+  if (!p || !pr) { el.innerHTML = '<p class="card">Presupuesto no encontrado.</p>'; return; }
+  const es = pr.estudios || { sel: [] };
+  const perfil = { ...PERFIL_DEFAULT, ...(await getConfig('perfil', {})) };
+  const filas = [...es.sel.map(x => [nombreEstudio(x.id), x.zona]), ...(es.otros ? [[es.otros, '']] : [])];
+  el.innerHTML = `${volver(`#/presupuesto/${pid}/${prid}`)}${barraImpresion({ conTamano: true, tamano: 'media' })}
+    <article class="doc docbn">${await encabezado('Solicitud de estudios de imagen')}
+      <div class="rx-meta"><span>Expediente ${esc(p.folio)}</span><span>Fecha: ${fmtFecha(hoyISO())}</span></div>
+      <p><b>Paciente:</b> ${esc(nombreCompleto(p))} · ${esc(edad(p.fechaNac))}${p.sexo ? ' · ' + esc(p.sexo) : ''}</p>
+      <table class="bit"><thead><tr><th>Estudio solicitado</th><th>Zona o dientes</th></tr></thead><tbody>
+        ${filas.map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('') || '<tr><td colspan="2">—</td></tr>'}</tbody></table>
+      <p><b>Información clínica:</b> ${esc(es.motivo) || '______________________________________________'}</p>
+      ${es.indicaciones ? `<p><b>Indicaciones:</b> ${esc(es.indicaciones)}</p>` : ''}
+      <p class="pie">Si existe la posibilidad de embarazo, infórmelo al técnico radiólogo antes de hacerse el estudio.</p>
+      <div class="firmas f1"><div><span></span>${esc(perfil.odontologo)}<br>Cédula profesional ${esc(perfil.cedula)}</div></div>
+    </article>`;
+  activarImpresion(el, { nombre: `Solicitud de estudios ${nombreCompleto(p)}` });
 }

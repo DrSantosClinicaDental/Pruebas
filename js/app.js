@@ -40,6 +40,7 @@ const rutas = [
   [new RegExp(`^#/presupuestos/${ID}$`), presupuestos.lista],
   [new RegExp(`^#/presupuesto/${ID}/${ID}/recibo/${ID}$`), presupuestos.recibo],
   [new RegExp(`^#/presupuesto/${ID}/${ID}/imprimir$`), presupuestos.imprimirPresupuesto],
+  [new RegExp(`^#/presupuesto/${ID}/${ID}/estudios$`), presupuestos.solicitudEstudios],
   [new RegExp(`^#/presupuesto/${ID}/${ID}$`), presupuestos.editar],
   [/^#\/perfil$/, perfil.render],
   [/^#\/respaldo$/, respaldo.render],
