@@ -541,3 +541,7 @@ input[type="date"]::-webkit-date-and-time-value { text-align: left; }
 .field > .inline { flex: none; } /* evita el hueco en "Descuento" */
 @media (min-width: 700px) { .tiles { grid-template-columns: repeat(3, 1fr); } }
 .klang { border: 2px solid var(--pri); color: var(--pri); background: #fff; border-radius: 999px; padding: 8px 16px; font: inherit; font-weight: 600; min-height: 44px; }
+
+/* Ilustraciones */
+.videos { display: grid; gap: 14px; } @media (min-width: 700px) { .videos { grid-template-columns: repeat(3, 1fr); } }
+.video-card video { width: 100%; aspect-ratio: 9 / 16; border-radius: 12px; background: #F1E6D6; display: block; }

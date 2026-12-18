@@ -25,6 +25,7 @@ export async function render(el) {
       <a class="tile" href="#/registro"><b>📋</b>Registro por el paciente</a>
       <a class="tile" href="#/recetas"><b>℞</b>Recetas</a>
       <a class="tile" href="#/presupuestos"><b>$</b>Presupuestos</a>
+      <a class="tile" href="#/ilustraciones"><b>🎬</b>Ilustraciones</a>
       <a class="tile" href="#/documentos"><b>🖨</b>Documentos</a>
       <a class="tile" href="#/vademecum"><b>💊</b>Vademécum</a>
       <a class="tile" href="#/respaldo"><b>⤓</b>Respaldo</a>

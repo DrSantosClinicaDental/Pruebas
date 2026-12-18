@@ -13,6 +13,7 @@ import * as vademecum from './views/vademecum.js';
 import * as documentos from './views/documentos.js';
 import * as presupuestos from './views/presupuestos.js';
 import * as registro from './views/registro.js';
+import * as ilustraciones from './views/ilustraciones.js';
 
 // Rutas (#/...). Los módulos de las siguientes sesiones se agregan aquí.
 const ID = '([\\w-]+)';
@@ -43,6 +44,7 @@ const rutas = [
   [new RegExp(`^#/presupuesto/${ID}/${ID}/imprimir$`), presupuestos.imprimirPresupuesto],
   [new RegExp(`^#/presupuesto/${ID}/${ID}/estudios$`), presupuestos.solicitudEstudios],
   [new RegExp(`^#/presupuesto/${ID}/${ID}$`), presupuestos.editar],
+  [/^#\/ilustraciones$/, ilustraciones.render],
   [/^#\/registro$/, el => registro.inicio(el)],
   [/^#\/registro\/llenar$/, registro.llenar],
   [new RegExp(`^#/registro/${ID}$`), registro.inicio],
