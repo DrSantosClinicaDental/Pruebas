@@ -1,7 +1,7 @@
 # CONTEXTO — App "Expediente Dr. Santos Clínica Dental" (PWA)
 
 Adjunte este archivo y el .zip de la app al iniciar una conversación nueva.
-Estado al 16 de diciembre de 2026 · versión publicada **v1.11.0**.
+Estado al 16 de diciembre de 2026 · versión publicada **v1.11.1**.
 
 ## Para Claude: cómo trabajar con este usuario
 - Usuario: C.D. Sebastián Roberto Santos Sánchez, Cirujano Dentista (UACJ), cédula 15499482. Clínica "Dr. Santos Clínica Dental", Av. Plutarco Elías Calles #315, Col. Colegio, C.P. 32340, Cd. Juárez, Chih. Trabaja solo. Sitio público para pacientes: clinicadentaldrsantos.com (no tiene relación con la app).
@@ -15,6 +15,7 @@ Estado al 16 de diciembre de 2026 · versión publicada **v1.11.0**.
 ## Usuarios (desde v1.11.0)
 - La app tiene dos usuarios en js/usuarios.js: **Dr. Santos** (base IndexedDB `expediente-dental`, folios DS-, logo de la clínica) y **Dra. Martha Imelda Sánchez Sapién** (Cirujano Dentista, U.A.G., céd. 1093598, Plutarco Elías Calles #315 Sur, Fracc. El Colegio; tel. consultorio 251-9940, cel. (656) 638-0579; base `expediente-dental-msanchez`, folios MS-, SIN logo de Dr. Santos).
 - Al abrir: "¿Quién entra?" → PIN del usuario (se crea obligatoriamente la primera vez). Opción "Entrar siempre con este usuario en este dispositivo" (localStorage usuarioFijo). "Cambiar de usuario" en Inicio y en la pantalla de PIN.
+- "¿Olvidó su PIN?" en la pantalla del PIN: con la clave para compartir (claveSync) crea PIN nuevo sin perder datos; si no, "BORRAR" elimina solo la base de ese usuario en ese equipo para volver a recibirla por AirDrop. Tras 5 PIN incorrectos espera 30 s. Ya no existe "Quitar PIN".
 - Cada usuario: su propio perfil, PIN, pacientes, respaldos y archivos de AirDrop; un archivo de un usuario no se puede recibir/restaurar en otro.
 - Textos neutros en género donde aparece el nombre del odontólogo; si no hay nombre de establecimiento se usa el nombre del odontólogo.
 

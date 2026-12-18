@@ -555,3 +555,5 @@ input[type="date"]::-webkit-date-and-time-value { text-align: left; }
 .linkbtn { background: none; border: 0; padding: 4px 0; color: var(--pri); font: inherit; text-decoration: underline; cursor: pointer; }
 .lock .sub { max-width: 420px; text-align: center; }
 .lock.selector { max-width: 560px; margin-top: 12vh; } .selector .chk { justify-content: center; }
+.lock.olvido { max-width: 520px; text-align: left; } .lock.olvido h1, .lock.olvido > .sub { text-align: center; } .lock.olvido .card input { letter-spacing: normal; font-size: 1rem; text-align: left; } .lock.olvido .card { display: grid; gap: 10px; }
+.btn.danger { background: #b42318; border-color: #b42318; color: #fff; }

@@ -96,18 +96,58 @@ async function bloqueado() {
     <input type="password" inputmode="numeric" maxlength="6" id="pinIn" placeholder="PIN" autofocus autocomplete="off">
     ${pinHash ? '' : '<input type="password" inputmode="numeric" maxlength="6" id="pinIn2" placeholder="Repita el PIN" autocomplete="off">'}
     <button class="btn primary">${pinHash ? 'Entrar' : 'Guardar PIN y entrar'}</button><p class="err" id="pinErr"></p>
+    ${pinHash ? '<button type="button" class="linkbtn" id="olvide">¿Olvidó su PIN?</button>' : ''}
     ${USUARIOS.length > 1 ? '<button type="button" class="linkbtn" id="otroUsuario">Cambiar de usuario</button>' : ''}</form>`;
   app.querySelector('#otroUsuario')?.addEventListener('click', cambiarUsuario);
+  app.querySelector('#olvide')?.addEventListener('click', () => olvidePin(u));
   app.querySelector('#lock').addEventListener('submit', async e => {
     e.preventDefault();
     const v = app.querySelector('#pinIn').value, err = app.querySelector('#pinErr');
-    if (pinHash) return (await hashPin(v)) === pinHash ? entrar() : (err.textContent = 'PIN incorrecto');
+    const espera = +sessionStorage.getItem('pinEspera') || 0;
+    if (pinHash && Date.now() < espera) return (err.textContent = `Demasiados intentos. Espere ${Math.ceil((espera - Date.now()) / 1000)} segundos.`);
+    if (pinHash) {
+      if ((await hashPin(v)) === pinHash) { sessionStorage.removeItem('pinFallos'); return entrar(); }
+      const f = (+sessionStorage.getItem('pinFallos') || 0) + 1; sessionStorage.setItem('pinFallos', f);
+      if (f % 5 === 0) sessionStorage.setItem('pinEspera', Date.now() + 30000);
+      return (err.textContent = f % 5 === 0 ? 'PIN incorrecto. Espere 30 segundos para intentar de nuevo.' : 'PIN incorrecto');
+    }
     if (!/^\d{4,6}$/.test(v)) return (err.textContent = 'El PIN debe tener de 4 a 6 dígitos');
     if (v !== app.querySelector('#pinIn2').value) return (err.textContent = 'Los PIN no coinciden');
     await setConfig('pinHash', await hashPin(v)); entrar();
   });
   return true;
 }
+// Recuperación: con la clave para compartir (iPhone ↔ iPad) se crea un PIN nuevo sin perder datos;
+// si no hay clave, solo queda borrar los datos de ese usuario en este equipo y volver a recibirlos del otro.
+async function olvidePin(u) {
+  const clave = await getConfig('claveSync', '');
+  app.innerHTML = `<div class="lock olvido"><h1>¿Olvidó su PIN?</h1>
+    <p class="sub">Primero intente con el PIN que usa en su otro dispositivo: si pasó un respaldo completo a este equipo, el PIN viajó con él.</p>
+    ${clave ? `<form id="porClave" class="card"><h2>Crear un PIN nuevo con su clave para compartir</h2>
+      <p class="hint">Es la clave que escribió en Respaldo → "Compartir entre iPhone e iPad". Sus datos se conservan.</p>
+      <input type="password" id="clv" placeholder="Clave para compartir" autocomplete="off">
+      <button class="btn primary">Verificar</button><p class="err" id="clvErr"></p></form>` : ''}
+    <form id="porBorrado" class="card"><h2>Empezar de cero en este equipo</h2>
+      <p class="hint">Borra <b>todos los datos de ${esc(u.nombre)} en este equipo</b> (pacientes, recetas, presupuestos, perfil y PIN). Úselo solo si esos datos también están en su otro dispositivo: después los vuelve a recibir por AirDrop. No afecta a otros usuarios.</p>
+      <input id="conf" placeholder='Escriba BORRAR para confirmar' autocomplete="off" autocapitalize="characters">
+      <button class="btn danger">Borrar y crear PIN nuevo</button><p class="err" id="borErr"></p></form>
+    <button type="button" class="linkbtn" id="volver">‹ Volver</button></div>`;
+  app.querySelector('#volver').addEventListener('click', navegar);
+  app.querySelector('#porClave')?.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (app.querySelector('#clv').value !== clave) return (app.querySelector('#clvErr').textContent = 'La clave no coincide');
+    sessionStorage.removeItem('pinFallos'); sessionStorage.removeItem('pinEspera');
+    await setConfig('pinHash', null); navegar(); // pide crear un PIN nuevo
+  });
+  app.querySelector('#porBorrado').addEventListener('submit', async e => {
+    e.preventDefault();
+    if (app.querySelector('#conf').value.trim().toUpperCase() !== 'BORRAR') return (app.querySelector('#borErr').textContent = 'Escriba BORRAR para confirmar');
+    (await openDB()).close();
+    const r = indexedDB.deleteDatabase(u.db);
+    r.onsuccess = r.onerror = r.onblocked = () => { ['desbloqueado', 'pinFallos', 'pinEspera'].forEach(k => sessionStorage.removeItem(k)); location.reload(); };
+  });
+}
+
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) sessionStorage.setItem('ocultoEn', Date.now());
   else if (Date.now() - (+sessionStorage.getItem('ocultoEn') || Date.now()) > MINUTOS_BLOQUEO * 60000) {
